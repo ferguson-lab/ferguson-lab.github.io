@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wedge Gravitational Billiard</title>
+<style>
+:root{--bg:#fff;--fg:#1c1c1e;--mut:#6b6b70;--card:#f4f4f6;--bd:#d6d6dc;--acc:#2b6cff;--cv:#fbfbfd}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141416;--fg:#ececf0;--mut:#9a9aa3;--card:#1e1e22;--bd:#35353c;--acc:#6b9bff;--cv:#0e0e10}}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:14px}
+h1{font-size:18px;margin:0 0 2px}
+p.s{margin:0 0 10px;color:var(--mut)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.row{grid-template-columns:1fr}}
+.pane{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px}
+.pane h2{font-size:13px;margin:0 0 6px;color:var(--mut);font-weight:600}
+canvas{width:100%;height:340px;display:block;background:var(--cv);border-radius:6px;cursor:crosshair}
+.ctl{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.ctl label{display:block;font-size:12px;color:var(--mut)}
+.ctl input[type=range]{width:100%}
+.ctl b{color:var(--fg);font-weight:600}
+.btns{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+button{background:var(--acc);color:#fff;border:0;border-radius:7px;padding:8px 12px;font-size:13px;cursor:pointer}
+button.g{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+</style></head><body>
+<h1>Wedge gravitational billiard</h1>
+<p class="s">A particle falls under gravity and bounces elastically between two walls meeting at a vertex. Energy fixed (g = 1, E = 1).</p>
+<div class="row">
+ <div class="pane"><h2>Trajectory (click to place a start point; angle set by slider)</h2><canvas id="cw"></canvas></div>
+ <div class="pane"><h2>Poincare section: position along wall s vs tangential velocity (click to launch)</h2><canvas id="cs"></canvas></div>
+</div>
+<div class="ctl">
+ <div><label>Wedge half-angle <b id="va">30</b>° (45° is integrable)</label><input id="a" type="range" min="10" max="80" step="0.5" value="30"></div>
+ <div><label>Initial s (fraction of max) <b id="vs">0.50</b></label><input id="s0" type="range" min="0.02" max="0.98" step="0.01" value="0.5"></div>
+ <div><label>Initial tangential velocity (fraction of allowed) <b id="vv">0.30</b></label><input id="v0" type="range" min="-0.98" max="0.98" step="0.01" value="0.3"></div>
+ <div><label>Launch angle for wedge click <b id="vl">60</b>° from horizontal</label><input id="ang" type="range" min="-90" max="90" step="1" value="60"></div>
+ <div><label>Animation speed <b id="vsp">1.5</b>×</label><input id="sp" type="range" min="0.2" max="6" step="0.1" value="1.5"></div>
+ <div><label>Random: orbits <b id="vn">12</b></label><input id="nO" type="range" min="1" max="40" value="12"></div>
+ <div><label>Random: bounces per orbit <b id="vb">800</b></label><input id="nB" type="range" min="100" max="5000" step="100" value="800"></div>
+</div>
+<div class="btns">
+ <button id="launch">Launch from sliders</button>
+ <button id="rand">Random orbits (instant)</button>
+ <button id="randa">Animate one random orbit</button>
+ <button class="g" id="pause">Pause</button>
+ <button class="g" id="clr">Clear section</button>
+</div>
+<div class="note">Each wall collision adds a point (s, v<sub>t</sub>) after reflection; both walls map to the same plot by symmetry. Regular orbits form closed curves, chaotic ones fill regions.</div>
+<script>
+const g=1,E=1;
+const $=id=>document.getElementById(id);
+const cw=$('cw'),cs=$('cs'),W=cw.getContext('2d'),S=cs.getContext('2d');
+let al,ca,sa,smax,vmaxF;
+let st=null,trail=[],color='#2b6cff',paused=false,hue=210,bounces=0;
+function setAngle(){al=$('a').value*Math.PI/180;ca=Math.cos(al);sa=Math.sin(al);smax=E/(g*ca);}
+function fit(c){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}return [w,h,d];}
+function dark(){return matchMedia('(prefers-color-scheme:dark)').matches;}
+const fg=()=>dark()?'#ececf0':'#1c1c1e', mu=()=>dark()?'#9a9aa3':'#6b6b70';
+// geometry: wall k=+1 right, -1 left. tangent away from vertex, inward normal
+function tan(k){return [k*sa,ca];}
+function nor(k){return [-k*ca,sa];}
+function nextHit(p,v){
+  let best=1e99,bk=0;
+  for(const k of [1,-1]){
+    const n=nor(k),A=-0.5*g*n[1],B=v[0]*n[0]+v[1]*n[1],C=p[0]*n[0]+p[1]*n[1];
+    let ts=[];
+    if(Math.abs(A)<1e-12){if(Math.abs(B)>1e-14)ts.push(-C/B);}
+    else{const D=B*B-4*A*C;if(D<0)continue;const q=-0.5*(B+(B>=0?1:-1)*Math.sqrt(D));if(q!==0){ts.push(q/A);ts.push(C/q);}}
+    for(const t of ts)if(t>1e-10&&t<best){best=t;bk=k;}
+  }
+  return [best,bk];
+}
+function adv(t){st.p[0]+=st.v[0]*t;st.p[1]+=st.v[1]*t-0.5*g*t*t;st.v[1]-=g*t;}
+function collide(k){
+  const n=nor(k),T=tan(k);
+  let d=st.p[0]*n[0]+st.p[1]*n[1];st.p[0]-=d*n[0];st.p[1]-=d*n[1];
+  const vn=st.v[0]*n[0]+st.v[1]*n[1];
+  st.v[0]-=2*vn*n[0];st.v[1]-=2*vn*n[1];
+  return [st.p[0]*T[0]+st.p[1]*T[1],st.v[0]*T[0]+st.v[1]*T[1]];
+}
+function initWall(s,vt){const T=tan(1),n=nor(1);
+  const vn=Math.sqrt(Math.max(0,2*(E-g*s*ca)-vt*vt));
+  return {p:[s*T[0],s*T[1]],v:[vt*T[0]+vn*n[0],vt*T[1]+vn*n[1]]};}
+// section drawing
+function secGeom(){const [w,h,d]=fit(cs);const m={l:40,r:10,t:10,b:28};
+  return {w,h,d,m,X:s=>m.l+s/smax*(w-m.l-m.r),Y:v=>m.t+(1-(v+1.5)/3)*(h-m.t-m.b)};}
+function drawAxes(){const G=secGeom();S.setTransform(G.d,0,0,G.d,0,0);S.clearRect(0,0,G.w,G.h);
+  S.strokeStyle=mu();S.fillStyle=mu();S.lineWidth=1;S.font='11px system-ui';
+  S.beginPath();S.moveTo(G.X(0),G.Y(-1.5));S.lineTo(G.X(0),G.Y(1.5));S.moveTo(G.X(0),G.Y(0));S.lineTo(G.X(smax),G.Y(0));S.stroke();
+  S.fillText('s',G.X(smax)-8,G.Y(0)-5);S.fillText('v_t',G.X(0)+4,G.Y(1.5)+10);
+  S.globalAlpha=.6;S.beginPath();
+  for(let i=0;i<=200;i++){const s=smax*i/200,b=Math.sqrt(Math.max(0,2*(E-g*s*ca)));i?S.lineTo(G.X(s),G.Y(b)):S.moveTo(G.X(s),G.Y(b));}
+  for(let i=200;i>=0;i--){const s=smax*i/200,b=Math.sqrt(Math.max(0,2*(E-g*s*ca)));S.lineTo(G.X(s),G.Y(-b));}
+  S.closePath();S.stroke();S.globalAlpha=1;}
+function dot(s,v,c){const G=secGeom();S.fillStyle=c;S.fillRect(G.X(s)-.9,G.Y(v)-.9,1.8,1.8);}
+// world drawing
+function wgeom(){const [w,h,d]=fit(cw);const xm=Math.min(Math.max(1.1*Math.tan(al),0.3),2.6),sc=Math.min(w/(2*xm),(h-20)/1.15);
+  return {w,h,d,sc,X:x=>w/2+x*sc,Y:y=>h-10-y*sc};}
+function drawWorld(){
+  const G=wgeom();W.setTransform(G.d,0,0,G.d,0,0);W.clearRect(0,0,G.w,G.h);
+  W.save();W.beginPath();W.rect(0,0,G.w,G.h);W.clip();
+  const L=4,wy=L*ca;
+  W.strokeStyle=fg();W.lineWidth=2.5;W.beginPath();
+  W.moveTo(G.X(-L*sa),G.Y(wy));W.lineTo(G.X(0),G.Y(0));W.lineTo(G.X(L*sa),G.Y(wy));W.stroke();
+  W.strokeStyle=mu();W.lineWidth=.6;W.setLineDash([4,4]);W.beginPath();W.moveTo(0,G.Y(E/g));W.lineTo(G.w,G.Y(E/g));W.stroke();W.setLineDash([]);
+  if(trail.length>1){W.lineWidth=1.1;W.strokeStyle=color;W.globalAlpha=.8;W.beginPath();
+    trail.forEach((q,i)=>i?W.lineTo(G.X(q[0]),G.Y(q[1])):W.moveTo(G.X(q[0]),G.Y(q[1])));W.stroke();W.globalAlpha=1;}
+  if(st){W.fillStyle=color;W.beginPath();W.arc(G.X(st.p[0]),G.Y(st.p[1]),5,0,7);W.fill();}
+  W.restore();W.fillStyle=mu();W.font='11px system-ui';W.fillText('bounces: '+bounces,8,14);
+}
+function startOrbit(o,col){st=o;color=col||'#2b6cff';trail=[o.p.slice()];bounces=0;}
+function frame(){
+  if(st&&!paused){
+    let rem=0.016*$('sp').value*1.5,guard=0;
+    while(rem>0&&guard++<60){
+      const [tc,k]=nextHit(st.p,st.v);
+      const step=Math.min(tc,rem);const n=Math.max(1,Math.ceil(step/0.01));
+      for(let i=0;i<n;i++){adv(step/n);trail.push(st.p.slice());}
+      if(tc<=rem){const r=collide(k);bounces++;dot(r[0],r[1],color);rem-=tc;}else rem=0;
+    }
+    if(trail.length>3000)trail.splice(0,trail.length-3000);
+  }
+  drawWorld();requestAnimationFrame(frame);
+}
+function hsl(h){return 'hsl('+h+',80%,'+(dark()?62:42)+'%)';}
+function nextColor(){hue=(hue+47)%360;return hsl(hue);}
+function runInstant(o,K,col){let q={p:o.p.slice(),v:o.v.slice()},keep=st;
+  const save=st;st=q;dot(...(()=>{const T=tan(1);return [q.p[0]*T[0]+q.p[1]*T[1],q.v[0]*T[0]+q.v[1]*T[1]]})(),col);
+  for(let i=0;i<K;i++){const [tc,k]=nextHit(st.p,st.v);if(tc>1e50||!isFinite(tc))break;adv(tc);const r=collide(k);dot(r[0],r[1],col);}
+  st=save;}
+function randIC(){const s=smax*(0.02+0.96*Math.random()),b=Math.sqrt(2*(E-g*s*ca))*0.98;return initWall(s,(2*Math.random()-1)*b);}
+function updLabels(){$('va').textContent=$('a').value;$('vs').textContent=(+$('s0').value).toFixed(2);$('vv').textContent=(+$('v0').value).toFixed(2);
+  $('vl').textContent=$('ang').value;$('vsp').textContent=$('sp').value;$('vn').textContent=$('nO').value;$('vb').textContent=$('nB').value;}
+function launchSliders(){const s=+$('s0').value*smax,b=Math.sqrt(2*(E-g*s*ca));startOrbit(initWall(s,+$('v0').value*b),nextColor());dot(s,+$('v0').value*b,color);}
+cs.addEventListener('click',e=>{const G=secGeom(),r=cs.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const s=(x-G.m.l)/(G.w-G.m.l-G.m.r)*smax,v=(1-(y-G.m.t)/(G.h-G.m.t-G.m.b))*3-1.5;
+  if(s<=0||s>=smax)return;const b2=2*(E-g*s*ca)-v*v;if(b2<=0)return;
+  startOrbit(initWall(s,v),nextColor());dot(s,v,color);});
+cw.addEventListener('click',e=>{const G=wgeom(),r=cw.getBoundingClientRect();
+  const x=(e.clientX-r.left-G.w/2)/G.sc,y=(G.h-10-(e.clientY-r.top))/G.sc;
+  if(y<=Math.abs(x)/Math.tan(al)+1e-3||y>=E/g)return;
+  const sp=Math.sqrt(2*(E-g*y)),a=$('ang').value*Math.PI/180;
+  startOrbit({p:[x,y],v:[sp*Math.cos(a),sp*Math.sin(a)]},nextColor());});
+$('launch').onclick=launchSliders;
+$('randa').onclick=()=>{const o=randIC();startOrbit(o,nextColor());};
+$('rand').onclick=()=>{const N=+$('nO').value,K=+$('nB').value;for(let i=0;i<N;i++)runInstant(randIC(),K,nextColor());};
+$('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause';};
+$('clr').onclick=drawAxes;
+$('a').oninput=()=>{setAngle();updLabels();drawAxes();trail=[];st=null;launchSliders();};
+['s0','v0','ang','sp','nO','nB'].forEach(i=>$(i).oninput=updLabels);
+addEventListener('resize',drawAxes);
+setAngle();updLabels();drawAxes();launchSliders();frame();
+</script></body></html>
