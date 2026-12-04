@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chaos in the Wedge Billiard</title>
+<style>
+:root{--bg:#fff;--fg:#1c1c1e;--mut:#6b6b70;--card:#f4f4f6;--bd:#d6d6dc;--acc:#2b6cff;--cv:#fbfbfd;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141416;--fg:#ececf0;--mut:#9a9aa3;--card:#1e1e22;--bd:#35353c;--acc:#6b9bff;--cv:#0b0b0d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141416;--fg:#ececf0;--mut:#9a9aa3;--card:#1e1e22;--bd:#35353c;--acc:#6b9bff;--cv:#0b0b0d;color-scheme:dark}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:14px}
+h1{font-size:18px;margin:0 0 2px}p.s{margin:0 0 10px;color:var(--mut)}
+.row{display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:12px}
+@media(max-width:820px){.row{grid-template-columns:1fr}}
+.pane{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px}
+.pane h2{font-size:12px;margin:0 0 6px;color:var(--mut);font-weight:600}
+.cw{position:relative}
+canvas{width:100%;display:block;background:var(--cv);border-radius:6px}
+#cw{height:340px}#cp{height:340px;cursor:crosshair}
+#ov{position:absolute;left:0;top:0;pointer-events:none;background:transparent}
+.ctl{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.box h3{margin:0 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+label{display:block;font-size:12px;color:var(--mut);margin:4px 0}
+label b{color:var(--fg)}input[type=range]{width:100%}
+input[type=number],select{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:4px 6px;width:92px;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button{background:var(--acc);color:#fff;border:0;border-radius:7px;padding:7px 10px;font-size:13px;cursor:pointer}
+button.g{background:var(--bg);color:var(--fg);border:1px solid var(--bd)}
+.st{font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--fg);margin-top:6px}
+.err{color:#d33;font-size:12px;min-height:16px}
+.note{font-size:12px;color:var(--mut);margin-top:10px}
+.lesson{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--acc);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.lesson h2{margin:2px 0 4px;font-size:16px}.lesson p{margin:4px 0}
+.lh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#dots{display:flex;gap:6px}
+#dots button{width:26px;height:26px;border-radius:50%;padding:0;background:var(--bg);color:var(--mut);border:1px solid var(--bd);font-size:12px}
+#dots button.on{background:var(--acc);color:#fff;border-color:var(--acc)}#dots button.done{color:var(--fg);border-color:var(--acc)}
+.q{margin:8px 0 2px;font-weight:600}#lo{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#lo button{background:var(--bg);color:var(--fg);border:1px solid var(--bd)}#lo button:disabled{cursor:default;opacity:.9}
+#lo button.right{background:#1f8a4c;color:#fff;border-color:#1f8a4c}#lo button.wrong{background:#b3372f;color:#fff;border-color:#b3372f}
+#lfb{min-height:20px;font-size:13px}.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px;font-size:12px;color:var(--mut)}
+.badge{padding:3px 9px;border-radius:99px;border:1px solid var(--bd);color:var(--fg);font-weight:600}
+.badge.ok{background:rgba(31,138,76,.18);border-color:#1f8a4c}.badge.bad{background:rgba(179,55,47,.18);border-color:#b3372f}
+details.lab{margin-top:12px}details.lab>summary{cursor:pointer;font-weight:600;padding:6px 2px}
+.pre{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}.pre button{padding:4px 8px;font-size:12px}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style></head><body>
+<h1>Chaos in the wedge billiard</h1>
+<p class="s">A ball falls under gravity inside a wedge formed by a vertical wall and a floor tilted by the wedge angle θ. Collisions are elastic. The velocity plane plots (x, z) = (V<sub>r</sub>, V<sub>n</sub><sup>2</sup>) after each floor collision, with 2E/m = 2g = 1.</p>
+<section class="lesson" aria-label="Guided lessons">
+ <div class="lh"><div id="dots" role="group" aria-label="Lesson steps"></div><span id="lcount" style="color:var(--mut);font-size:12px"></span></div>
+ <h2 id="lt"></h2><p id="ltxt"></p><div class="q" id="lq"></div><div id="lo"></div><div id="lfb" aria-live="polite"></div>
+ <div class="btns"><button class="g" id="lprev">Back</button><button id="lnext">Next</button><button class="g" id="lrep">Replay this setup</button></div>
+</section>
+<div class="row">
+ <div class="pane"><h2>Configuration space (^T trajectory)</h2><canvas id="cw"></canvas></div>
+ <div class="pane"><h2>Velocity plane: x = V<sub>r</sub> (horizontal), z = V<sub>n</sub><sup>2</sup> (vertical)</h2>
+  <div class="cw"><canvas id="cp"></canvas><canvas id="ov"></canvas></div><div class="bar"><span id="badge" class="badge">Orbit type: –</span><span id="lastc"></span><span>Ringed dot = current state of the tracked orbit</span></div></div>
+</div>
+<details class="lab" id="lab"><summary>Lab: all controls (free exploration)</summary><div class="ctl">
+ <div class="box"><h3>Wedge [W]</h3>
+  <label>θ = <b id="vth">40.4</b>° (45° and 180°/n are special)</label><input id="th" type="range" min="1" max="89" step="0.1" value="40.4">
+  <label>or enter θ <input id="thn" type="number" min="1" max="89" step="0.001" value="40.4"></label>
+  <div class="pre" id="pre" aria-label="Angle presets"></div><label><input id="auto" type="checkbox" checked> AutoReset start to fixed point on change</label></div>
+ <div class="box"><h3>Initial conditions [N] [G] [F]</h3>
+  <label>x₀ <input id="x0" type="number" step="0.01" value="0.2"> z₀ <input id="z0" type="number" step="0.01" value="0.3"></label>
+  <div class="err" id="err"></div>
+  <div class="btns"><button id="setn">Set (N)</button><button class="g" id="fix">Fixed point (F)</button></div>
+  <label>Mouse on velocity plane:
+  <select id="mode" style="width:auto"><option value="ic">pick start (G)</option><option value="zoom">drag zoom box (Z)</option></select></label>
+  <div class="btns"><button class="g" id="zr">Reset zoom</button></div></div>
+ <div class="box"><h3>Display</h3>
+  <label><input id="traj" type="checkbox"> ^T trajectory animation</label>
+  <label><input id="lyap" type="checkbox"> ^L Lyapunov exponent</label>
+  <label><input id="cloud" type="checkbox"> ^A cloud of 1000 points (area preserving)</label>
+  <label><input id="ann" type="checkbox" checked> Annotate velocity plane</label>
+  <label>P partition level <select id="pl"><option selected value="-1">off</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+  <label>C color <select id="col" style="width:auto"><option value="auto">auto</option><option value="b">blue</option><option value="g">green</option><option value="c">cyan</option><option value="r">red</option><option value="m">magenta</option><option value="y">yellow</option><option value="w">white/black</option></select></label></div>
+ <div class="box"><h3>Run</h3>
+  <label>Iterations per frame <b id="vit">20</b><input id="it" type="range" min="1" max="500" value="20"></label>
+  <label>Animation speed <b id="vsp">3</b><input id="sp" type="range" min="0.5" max="12" step="0.5" value="3"></label>
+  <label>Random orbits <input id="rn" type="number" value="12" min="1" max="60" style="width:60px"> × <input id="rk" type="number" value="2000" min="100" max="20000" step="100" style="width:80px"> its</label>
+  <div class="btns"><button id="rand">Random orbits</button><button class="g" id="pause">Pause</button><button class="g" id="start">Start over (S)</button></div>
+  <div class="st" id="stat"></div></div>
+</div></details>
+<div class="note">Invariant curves mean quasi-periodic motion, scattered points mean chaos. Pre-images of the upper boundary use the global x → −x symmetry of the map.</div>
+<script>
+//CORE
+const g=0.5;let th,S,C;
+function setTheta(d){th=d*Math.PI/180;S=Math.sin(th);C=Math.cos(th);}
+function stFromXZ(x,z){const y=Math.sqrt(Math.max(z,0)),h=Math.max(0,1-x*x-z),r=h/C;
+ return {p:[r*S,r*C],v:[x*S-y*C,x*C+y*S]};}
+function nextEvent(s){const A=-0.5*g*S,B=-s.v[0]*C+s.v[1]*S,Q=-s.p[0]*C+s.p[1]*S;
+ const D=Math.max(0,B*B-4*A*Q);let tf=(-B-Math.sqrt(D))/(2*A);if(!(tf>0))tf=1e-12;
+ if(s.v[0]<0&&s.p[0]>1e-12){const tw=-s.p[0]/s.v[0];if(tw<tf)return[tw,1];}
+ return[tf,0];}
+function adv(s,t){s.p[0]+=s.v[0]*t;s.p[1]+=s.v[1]*t-0.5*g*t*t;s.v[1]-=g*t;}
+function floorReflect(s){const d=-s.p[0]*C+s.p[1]*S;s.p[0]+=d*C;s.p[1]-=d*S;
+ const vn=-s.v[0]*C+s.v[1]*S;s.v[0]+=2*vn*C;s.v[1]-=2*vn*S;}
+function mapXZ(x,z){const s=stFromXZ(x,z);let wall=false;
+ for(let i=0;i<4;i++){const[t,k]=nextEvent(s);adv(s,t);if(k){s.v[0]=-s.v[0];s.p[0]=0;wall=true;}else{floorReflect(s);break;}}
+ const X=s.v[0]*S+s.v[1]*C,Y=-s.v[0]*C+s.v[1]*S;return[X,Y*Y,wall];}
+//ENDCORE
+
+const $=id=>document.getElementById(id);
+const cw=$('cw'),cp=$('cp'),ov=$('ov'),W=cw.getContext('2d'),P=cp.getContext('2d'),O=ov.getContext('2d');
+const dark=()=>matchMedia('(prefers-color-scheme:dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+const fg=()=>dark()?'#ececf0':'#1c1c1e',mu=()=>dark()?'#9a9aa3':'#6b6b70';
+const NAMED={b:'#3b82f6',g:'#22c55e',c:'#06b6d4',r:'#ef4444',m:'#d946ef',y:'#eab308'};
+let Z={x0:-1,x1:1,z0:0,z1:1},orb={x:0,z:.46},cnt=0,cntA=0,color='#3b82f6',hue=210,running=true;
+let badgeOn=true,lastW=null,st=null,trail=[],wasWall=false,lsum=0,lcnt=0,pp=[0,0],cloud=null,partPts=[],drag=null;
+const D0=1e-8;
+function nextColor(){const c=$('col').value;if(c==='auto'){hue=(hue+57)%360;return 'hsl('+hue+',80%,'+(dark()?62:44)+'%)';}return c==='w'?fg():NAMED[c];}
+function geomP(){const d=devicePixelRatio||1,w=cp.clientWidth,h=cp.clientHeight;
+ for(const c of [cp,ov])if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}
+ ov.style.width=w+'px';ov.style.height=h+'px';
+ const m={l:34,r:10,t:10,b:24};return{w,h,d,m,X:x=>m.l+(x-Z.x0)/(Z.x1-Z.x0)*(w-m.l-m.r),Y:z=>m.t+(1-(z-Z.z0)/(Z.z1-Z.z0))*(h-m.t-m.b),
+  ix:px=>Z.x0+(px-m.l)/(w-m.l-m.r)*(Z.x1-Z.x0),iz:py=>Z.z0+(1-(py-m.t)/(h-m.t-m.b))*(Z.z1-Z.z0)};}
+function drawPlane(){const G=geomP();P.setTransform(G.d,0,0,G.d,0,0);P.clearRect(0,0,G.w,G.h);
+ P.strokeStyle=mu();P.fillStyle=mu();P.lineWidth=1;P.font='11px system-ui';
+ P.strokeRect(G.m.l,G.m.t,G.w-G.m.l-G.m.r,G.h-G.m.t-G.m.b);
+ P.fillText(Z.x0.toFixed(2),G.m.l,G.h-8);P.fillText(Z.x1.toFixed(2),G.w-G.m.r-30,G.h-8);
+ P.fillText(Z.z1.toFixed(2),2,G.m.t+10);P.fillText(Z.z0.toFixed(2),2,G.h-G.m.b);P.fillText('x',G.w/2,G.h-8);P.fillText('z',8,G.h/2);
+ P.save();P.beginPath();P.rect(G.m.l,G.m.t,G.w-G.m.l-G.m.r,G.h-G.m.t-G.m.b);P.clip();
+ P.strokeStyle=fg();P.lineWidth=1.3;P.beginPath();
+ for(let i=0;i<=300;i++){const x=-1+2*i/300,z=1-x*x;i?P.lineTo(G.X(x),G.Y(z)):P.moveTo(G.X(x),G.Y(z));}P.stroke();
+ P.setLineDash([3,4]);P.strokeStyle=mu();P.beginPath();P.moveTo(G.X(0),G.Y(Z.z0));P.lineTo(G.X(0),G.Y(Z.z1));P.stroke();P.setLineDash([]);
+ partPts.forEach((pt,k)=>{P.fillStyle=dark()?'rgba(255,170,90,.8)':'rgba(200,90,0,.75)';for(const [x,z] of pt){P.fillRect(G.X(x)-.6,G.Y(z)-.6,1.3,1.3);P.fillRect(G.X(-x)-.6,G.Y(z)-.6,1.3,1.3);}});
+ P.restore();}
+function dot(x,z,c){if(x<Z.x0||x>Z.x1||z<Z.z0||z>Z.z1)return;const G=geomP();P.fillStyle=c;P.fillRect(G.X(x)-.8,G.Y(z)-.8,1.7,1.7);}
+function buildPart(){partPts=[];const L=+$('pl').value;if(L<0)return;
+ let cur=[];for(let i=1;i<600;i++){const x=-1+2*i/600;cur.push([x,1-x*x-1e-9]);}
+ for(let n=1;n<=Math.max(L,0)&&n<=5;n++){cur=cur.map(([x,z])=>mapXZ(x,z).slice(0,2));partPts.push(cur.filter(p=>p[1]>0&&isFinite(p[0])&&isFinite(p[1])));}
+ if(L===0)partPts=[];}
+function validIC(x,z){return z>0&&x*x+z<1&&isFinite(x)&&isFinite(z);}
+function reset(clear){cnt=0;cntA=0;lsum=0;lcnt=0;if(clear)drawPlane();}
+function setIC(x,z,newColor){badgeOn=true;lsum=0;lcnt=0;orb={x,z};cls=classify(x,z);if(newColor)color=nextColor();pp=[x+D0,z];cloud=null;
+ if($('cloud').checked)makeCloud();if($('traj').checked)resetTraj();$('x0').value=x.toFixed(5);$('z0').value=z.toFixed(5);dot(x,z,color);}
+function resetTraj(){st=stFromXZ(orb.x,orb.z);trail=[st.p.slice()];wasWall=false;}
+function fixedZ(){return 1/(1+2*C*C);}
+function makeCloud(){cloud=[];let t=0;while(cloud.length<1000&&t++<20000){const x=orb.x+(Math.random()-.5)*.02,z=orb.z+(Math.random()-.5)*.02;if(validIC(x,z))cloud.push([x,z]);}}
+function iterDone(X,Zv,wall){cnt++;lastW=wall;if(!wall)cntA++;if(!validIC(X,Zv)){Zv=Math.max(Zv,1e-9);}
+ if($('lyap').checked){const q=mapXZ(pp[0],pp[1]);const dx=q[0]-X,dz=q[1]-Zv,d=Math.hypot(dx,dz);
+  if(d>0&&isFinite(d)){lsum+=Math.log(d/D0);lcnt++;pp=[X+dx*D0/d,Zv+dz*D0/d];}else pp=[X+D0,Zv];}
+ orb={x:X,z:Zv};dot(X,Zv,color);}
+function advSub(t){const n=Math.max(1,Math.ceil(t/0.04));for(let i=0;i<n;i++){adv(st,t/n);trail.push(st.p.slice());}if(trail.length>2500)trail.splice(0,trail.length-2500);}
+function animStep(dt){let rem=dt,gd=0;while(rem>1e-12&&gd++<80){const[t,k]=nextEvent(st);
+  if(t>rem){advSub(rem);break;}advSub(t);rem-=t;
+  if(k){st.v[0]=-st.v[0];st.p[0]=0;wasWall=true;}
+  else{floorReflect(st);const X=st.v[0]*S+st.v[1]*C,Y=-st.v[0]*C+st.v[1]*S;iterDone(X,Y*Y,wasWall);wasWall=false;}}}
+function drawWorld(){const d=devicePixelRatio||1,w=cw.clientWidth,h=cw.clientHeight;
+ if(cw.width!==Math.round(w*d)){cw.width=Math.round(w*d);cw.height=Math.round(h*d);}
+ W.setTransform(d,0,0,d,0,0);W.clearRect(0,0,w,h);
+ const xm=Math.min(Math.max(1.05*Math.tan(th),0.4),6),ym=1.12,sc=Math.min((w-24)/xm,(h-20)/ym),X=x=>12+x*sc,Y=y=>h-10-y*sc;
+ W.save();W.beginPath();W.rect(0,0,w,h);W.clip();
+ W.strokeStyle=fg();W.lineWidth=2.5;const L=1.15/C;
+ W.beginPath();W.moveTo(X(0),Y(1.12));W.lineTo(X(0),Y(0));W.lineTo(X(L*S),Y(L*C));W.stroke();
+ W.setLineDash([4,4]);W.lineWidth=.7;W.strokeStyle=mu();W.beginPath();W.moveTo(0,Y(1));W.lineTo(w,Y(1));W.stroke();W.setLineDash([]);
+ if($('traj').checked&&st){if(trail.length>1){W.strokeStyle=color;W.lineWidth=1.1;W.globalAlpha=.85;W.beginPath();trail.forEach((q,i)=>i?W.lineTo(X(q[0]),Y(q[1])):W.moveTo(X(q[0]),Y(q[1])));W.stroke();W.globalAlpha=1;}
+  W.fillStyle=color;W.beginPath();W.arc(X(st.p[0]),Y(st.p[1]),5,0,7);W.fill();}
+ else{W.fillStyle=mu();W.font='12px system-ui';W.fillText('Enable ^T to watch the trajectory',16,18);}
+ W.restore();}
+function drawOverlay(){const G=geomP();O.setTransform(G.d,0,0,G.d,0,0);O.clearRect(0,0,G.w,G.h);
+ if(cloud){O.fillStyle=dark()?'#ffd54a':'#d81b60';for(const [x,z] of cloud)if(x>=Z.x0&&x<=Z.x1&&z>=Z.z0&&z<=Z.z1)O.fillRect(G.X(x)-1,G.Y(z)-1,2.2,2.2);}
+ if($('ann').checked){O.fillStyle=mu();O.font='11px system-ui';const T=(t,x,z,al)=>{const w=O.measureText(t).width+8,px=G.X(x),lx=al==='center'?px-w/2:al==='right'?px-w:px;O.fillStyle=dark()?'rgba(11,11,13,.82)':'rgba(251,251,253,.85)';O.fillRect(lx-4,G.Y(z)-11,w,15);O.fillStyle=mu();O.textAlign=al;O.fillText(t,px,G.Y(z));};
+  T('vertex hit: speed limit (parabola)',0,0.86,'center');T('x = 0: head-on bounce',0.02,0.04,'left');T('x > 0: moving up the floor',0.97,0.1,'right');
+  T('x < 0: moving down',-0.97,0.1,'left');T('not allowed: too fast',-0.99,0.55,'left');O.textAlign='left';}
+ if(orb.x>=Z.x0&&orb.x<=Z.x1&&orb.z>=Z.z0&&orb.z<=Z.z1){O.strokeStyle=fg();O.lineWidth=2;O.beginPath();O.arc(G.X(orb.x),G.Y(orb.z),6,0,7);O.stroke();}
+ if(drag&&drag.cur){O.strokeStyle=fg();O.setLineDash([4,3]);O.strokeRect(drag.x,drag.y,drag.cur[0]-drag.x,drag.cur[1]-drag.y);O.setLineDash([]);}}
+function frame(){
+ if(running){
+  if(cloud){for(let i=0;i<cloud.length;i++){const q=mapXZ(cloud[i][0],cloud[i][1]);cloud[i]=[q[0],Math.min(Math.max(q[1],1e-9),1)];}cnt++;}
+  else if($('traj').checked){if(!st)resetTraj();animStep(0.016*$('sp').value*4);}
+  else{const K=+$('it').value;for(let i=0;i<K;i++){const r=mapXZ(orb.x,orb.z);iterDone(r[0],r[1],r[2]);}}
+ }
+ drawWorld();drawOverlay();
+ $('stat').innerHTML='Total # = '+cnt+'<br>A-type = '+cntA+(cnt?' ('+(100*cntA/cnt).toFixed(1)+'%)':'')+
+  '<br>x = '+orb.x.toFixed(5)+'<br>z = '+orb.z.toFixed(5)+($('lyap').checked&&lcnt?'<br>Lyap = '+(lsum/lcnt).toFixed(4):'');
+ updBadge();requestAnimationFrame(frame);}
+function changeTheta(v,fromNum){v=Math.min(89,Math.max(1,+v));setTheta(v);$('vth').textContent=(+v).toFixed(3).replace(/0+$/,'').replace(/\.$/,'');
+ $('th').value=v;if(!fromNum||true)$('thn').value=v;drawPlane();buildPart();drawPlane();reset(false);
+ if($('auto').checked)setIC(0,fixedZ(),true);else if(!validIC(orb.x,orb.z))setIC(0,fixedZ(),true);else{if($('traj').checked)resetTraj();}}
+$('th').oninput=e=>changeTheta(e.target.value);
+$('thn').onchange=e=>changeTheta(e.target.value,true);
+$('setn').onclick=()=>{const x=+$('x0').value,z=+$('z0').value;if(!validIC(x,z)){$('err').textContent='INVALID INPUT: need z > 0 and 0 < x² + z < 1';return;}$('err').textContent='';setIC(x,z,true);};
+$('fix').onclick=()=>{$('err').textContent='';setIC(0,fixedZ(),true);};
+$('start').onclick=()=>{drawPlane();reset(false);setIC(0,fixedZ(),true);};
+$('zr').onclick=()=>{Z={x0:-1,x1:1,z0:0,z1:1};drawPlane();};
+$('pl').onchange=()=>{buildPart();drawPlane();};
+$('traj').onchange=()=>{if($('traj').checked)resetTraj();};
+$('cloud').onchange=()=>{if($('cloud').checked)makeCloud();else cloud=null;};
+$('lyap').onchange=()=>{lsum=0;lcnt=0;pp=[orb.x+D0,orb.z];};
+$('it').oninput=()=>$('vit').textContent=$('it').value;$('sp').oninput=()=>$('vsp').textContent=$('sp').value;
+function randomOrbits(N,K){
+ for(let i=0;i<N;i++){let x,z,t=0;do{x=(2*Math.random()-1)*.98;z=Math.random()*(1-x*x)*.99;}while(!validIC(x,z)&&t++<100);
+  const c=nextColor();dot(x,z,c);for(let k=0;k<K;k++){const r=mapXZ(x,z);x=r[0];z=Math.max(r[1],1e-9);dot(x,z,c);}}}
+$('rand').onclick=()=>randomOrbits(+$('rn').value,+$('rk').value);
+function pos(e){const r=cp.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+cp.addEventListener('pointerdown',e=>{const [x,y]=pos(e);drag={x,y,cur:null};cp.setPointerCapture(e.pointerId);});
+cp.addEventListener('pointermove',e=>{if(drag&&$('mode').value==='zoom')drag.cur=pos(e);});
+cp.addEventListener('pointerup',e=>{if(!drag)return;const G=geomP(),[x,y]=pos(e),d=drag;drag=null;
+ if($('mode').value==='zoom'&&Math.abs(x-d.x)>6&&Math.abs(y-d.y)>6){const xa=G.ix(d.x),xb=G.ix(x),za=G.iz(d.y),zb=G.iz(y);
+  Z={x0:Math.min(xa,xb),x1:Math.max(xa,xb),z0:Math.max(0,Math.min(za,zb)),z1:Math.max(za,zb)};drawPlane();}
+ else if($('mode').value==='ic'){const px=G.ix(x),pz=G.iz(y);if(validIC(px,pz)){$('err').textContent='';setIC(px,pz,true);}else $('err').textContent='Outside the allowed region (z > 0, x² + z < 1).';}});
+addEventListener('resize',drawPlane);
+
+var cls=null;
+function classify(x,z,N=1500){const D=1e-8;let q=[x+D,z],sm=0,n=0;
+ for(let i=0;i<N;i++){const a=mapXZ(x,z);x=a[0];z=Math.max(a[1],1e-9);const r=mapXZ(q[0],q[1]);const dx=r[0]-x,dz=r[1]-z,d=Math.hypot(dx,dz);
+  if(d>0&&isFinite(d)){sm+=Math.log(d/D);n++;q=[x+dx*D/d,z+dz*D/d];}else q=[x+D,z];}return n?sm/n:0;}
+function tracePlane(x,z,N,c){for(let k=0;k<N;k++){const r=mapXZ(x,z);x=r[0];z=Math.max(r[1],1e-9);dot(x,z,c);}}
+function updBadge(){let t='Orbit type: –',c='';
+ if(badgeOn&&cls!==null){const l=cls;if(l<0.02){t='This orbit is regular (quasi-periodic), λ ≈ '+l.toFixed(3);c='ok';}else if(l>0.05){t='This orbit is chaotic, λ = '+l.toFixed(3);c='bad';}else t='Undecided, λ = '+l.toFixed(3);}
+ const b=$('badge');if(b.textContent!==t)b.textContent=t;b.className='badge '+c;
+ $('lastc').textContent=lastW===null?'':'Last bounce: '+(lastW?'B-type (wall first)':'A-type (floor again)');}
+const LS=[
+{t:'The fixed point',th:40.4,ic:'fix',traj:1,
+ x:'A ball falls in a wedge (vertical wall, tilted floor) and bounces elastically. After every floor bounce we plot one dot: x = speed along the floor, z = (speed away from the floor)². Here the ball starts exactly perpendicular to the floor.',
+ q:'What will the dot in the velocity plane do?',o:['Stay at one point','Slide along the parabola','Jump around randomly'],a:0,
+ w:'Each bounce retraces the same path, so (x, z) never changes: a fixed point. It sits on x = 0 because the impact is head-on.'},
+{t:'A small nudge: quasi-periodic motion',th:40.4,ic:[0.1,0.55],traj:1,
+ x:'Same wedge (θ = 40.4°), but the start is moved slightly away from the fixed point.',
+ q:'What shape will the dots trace?',o:['A closed curve','Random scatter','A spiral toward the vertex'],a:0,
+ w:'A closed invariant curve means the motion is quasi-periodic: besides energy there is a second hidden constraint linking x and z. The badge should read Regular.'},
+{t:'Far from the fixed point: chaos',th:40.4,ic:[0.2,0.7],traj:1,
+ x:'Now start near the energy limit, where the ball can come close to the wedge vertex.',
+ q:'Will the dots form another closed curve?',o:['Yes, a bigger one','No: they scatter over a region','No: they collapse to a point'],a:1,
+ w:'Near the vertex nearby paths separate rapidly, so the orbit fills an area. The Lyapunov exponent λ is positive (the badge turns red). Watch the ball: its path never repeats. Note A-type and B-type bounces mix irregularly.'},
+{t:'Mixed phase space at 40.4°',th:40.4,ic:'fix',rand:1,
+ x:'We will launch 12 random starts, 1500 bounces each, each in its own color.',
+ q:'At θ = 40.4°, will every orbit be chaotic?',o:['Yes, all chaotic','No: stable islands and chaos coexist','No: all are regular curves'],a:1,
+ w:'For θ < 45° regular curves (islands around the fixed point) sit inside a chaotic sea. The empty regions are stable islands that chaotic orbits cannot enter.'},
+{t:'A special angle: 45°',th:45,ic:'fix',rand:1,
+ x:'Same experiment, but the wedge angle is 45°.',
+ q:'What do random orbits look like at 45°?',o:['All chaotic','All smooth closed curves','A mixture'],a:1,
+ w:'At 45° the system is integrable: a second conserved quantity exists, so every orbit lies on a smooth curve. Chaos needs a small change in angle.'},
+{t:'A large angle: 60°',th:60,ic:'fix',rand:1,
+ x:'Finally, a steeper wedge: θ = 60°.',
+ q:'What fills the velocity plane?',o:['Closed curves around the fixed point','One chaotic region','Stable islands only'],a:1,
+ w:'For θ > 45° the whole plane is unstable (global chaos). Any orbit fills the allowed region; λ ≈ 0.6 is large. Compare this with 45°: a small change in one parameter changes everything.'},
+{t:'What fences the stable islands?',th:40.4,ic:'fix',rand:1,part:3,
+ x:'The orange curves are images and pre-images of a collision at the vertex. The map jumps across them.',
+ q:'Can a smooth closed orbit curve cross an orange curve?',o:['Yes','No'],a:1,
+ w:'No. The map is discontinuous on these curves, so smooth invariant curves cannot cross them. They bound the possible stable islands.'},
+{t:'Your turn',th:40.4,ic:'fix',lab:1,
+ x:'Open the Lab and explore. Challenges: (1) find the angle presets 25.91° and 34.26° where island chains are known to appear; (2) use the zoom box to look at an island boundary; (3) enable the cloud (^A) to see a blob stretch in chaotic regions but only deform in stable ones.'}];
+let cur=0,seen=new Set();
+function syncPause(){$('pause').textContent=running?'Pause':'Resume';}
+function apply(s){$('auto').checked=false;$('pl').value=s.part??-1;changeTheta(s.th);
+ $('traj').checked=!!s.traj;$('lyap').checked=true;$('cloud').checked=false;cloud=null;$('ann').checked=true;
+ const ic=s.ic==='fix'?[0,fixedZ()]:s.ic;drawPlane();reset(false);setIC(ic[0],ic[1],true);badgeOn=!s.rand;if(s.traj)resetTraj();
+ if(s.lab)$('lab').open=true;}
+function go(i){cur=Math.max(0,Math.min(LS.length-1,i));const s=LS[cur];seen.add(cur);
+ $('dots').innerHTML='';LS.forEach((l,k)=>{const b=document.createElement('button');b.textContent=k+1;b.title=l.t;b.setAttribute('aria-label','Step '+(k+1)+': '+l.t);
+  b.className=k===cur?'on':seen.has(k)?'done':'';b.onclick=()=>go(k);$('dots').appendChild(b);});
+ $('lcount').textContent='Step '+(cur+1)+' of '+LS.length;$('lt').textContent=s.t;$('ltxt').textContent=s.x;
+ $('lfb').textContent='';$('lq').textContent=s.q?'Predict: '+s.q:'';$('lo').innerHTML='';
+ apply(s);$('lprev').disabled=cur===0;$('lnext').disabled=cur===LS.length-1;
+ if(s.q){running=false;$('lfb').textContent='Make a prediction to start the simulation.';
+  s.o.forEach((o,k)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>answer(k);$('lo').appendChild(b);});}
+ else running=true;syncPause();}
+function answer(k){const s=LS[cur];[...$('lo').children].forEach((b,j)=>{b.disabled=true;if(j===s.a)b.className='right';else if(j===k)b.className='wrong';});
+ $('lfb').innerHTML=(k===s.a?'<b>Correct.</b> ':'<b>Not quite.</b> ')+s.w;running=true;syncPause();if(s.rand)randomOrbits(12,1500);else if(s.traj)tracePlane(orb.x,orb.z,1500,color);}
+$('lprev').onclick=()=>go(cur-1);$('lnext').onclick=()=>go(cur+1);$('lrep').onclick=()=>go(cur);
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+[[25.913646,'25.91°','resonance'],[30,'30°','islands and chaos'],[34.264649,'34.26°','resonance'],[40.4,'40.4°','mixed'],[45,'45°','integrable'],[60,'60°','global chaos']].forEach(([v,l,t])=>{
+ const b=document.createElement('button');b.className='g';b.textContent=l;b.title=t;b.onclick=()=>{$('pl').value=$('pl').value;changeTheta(v);};$('pre').appendChild(b);});
+$('pause').onclick=()=>{running=!running;syncPause();};
+go(0);frame();
+
+</script></body></html>
