@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transcriptional Bursting — Simulated Confocal (MS2/PP7)</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#121722; --ink:#dfe6f0; --dim:#8b96a8;
+    --gfp:#4dff7c; --mcherry:#ff5d5d; --accent:#6ea8ff; --line:#232b3a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  header{padding:14px 18px;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:16px;letter-spacing:.4px}
+  header p{margin:4px 0 0;color:var(--dim);font-size:12px}
+  main{display:flex;gap:16px;padding:16px;align-items:flex-start;flex-wrap:wrap}
+  #panel{width:330px;min-width:300px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+  #panel h2{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);margin:14px 0 6px}
+  #panel h2:first-child{margin-top:0}
+  .row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+  label{color:var(--dim);font-size:12px}
+  input[type=number]{width:74px;background:#0d1119;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:4px 6px;font:inherit}
+  input[type=range]{width:150px;accent-color:var(--accent)}
+  select{background:#0d1119;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:4px;font:inherit}
+  button{background:#1a2436;color:var(--ink);border:1px solid #2c3a55;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+  button:hover{background:#22304a}
+  button:disabled{opacity:.4;cursor:default}
+  button.primary{background:#173a2a;border-color:#2c6a4a}
+  button.warn{background:#3a1a1a;border-color:#6a2c2c}
+  #view{flex:1;min-width:520px}
+  .stage{position:relative;width:min(560px,100%);aspect-ratio:1;margin-bottom:10px}
+  canvas.img{width:100%;height:100%;image-rendering:pixelated;background:#000;border:1px solid var(--line);border-radius:8px}
+  #hud{position:absolute;left:8px;top:8px;background:rgba(5,8,14,.72);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:11px;line-height:1.5;pointer-events:none}
+  #progWrap{display:none;margin:8px 0}
+  #progBar{height:10px;background:#0d1119;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+  #progFill{height:100%;width:0%;background:linear-gradient(90deg,#2c6a4a,#4dff7c);transition:width .1s}
+  #progTxt{font-size:11px;color:var(--dim);margin-top:4px}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--dim);margin:6px 0;flex-wrap:wrap}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  #statsCv{width:100%;height:150px;background:#0d1119;border:1px solid var(--line);border-radius:8px;display:none}
+  details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  summary{cursor:pointer;color:var(--accent);font-size:12px}
+  details p, details li{color:var(--dim);font-size:12px}
+  .sep{border-top:1px solid var(--line);margin:12px 0}
+  #msg{font-size:11px;color:#ffd479;min-height:15px;margin-top:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Transcriptional bursting of a gene — live-cell stochastic simulation + simulated confocal</h1>
+  <p>MS2&thinsp;&times;&thinsp;GFP labels the 3′UTR &nbsp;•&nbsp; PP7&thinsp;&times;&thinsp;mCherry labels the intron &nbsp;|&nbsp;
+     512&times;512 px @ 50&nbsp;nm/px (25.6&times;25.6&nbsp;&micro;m FOV) &nbsp;|&nbsp; single-photon-counting detector, 100&nbsp;&micro;s/pixel dwell, Poisson shot noise</p>
+</header>
+<main>
+<section id="panel">
+  <h2>Acquisition</h2>
+  <div class="row"><label>frames</label><input type="number" id="framesIn" value="100" min="1" max="300"></div>
+  <div class="row"><label>dwell (&micro;s/px)</label><input type="number" id="dwellIn" value="100" min="1" max="1000"></div>
+  <div class="row" id="acqInfo" style="color:var(--dim);font-size:11px"></div>
+  <div class="row">
+    <button id="capBtn" class="primary">&#9654; Capture time-lapse</button>
+    <button id="stopBtn" class="warn" disabled>&#9632; Stop</button>
+  </div>
+  <div id="progWrap"><div id="progBar"><div id="progFill"></div></div><div id="progTxt"></div></div>
+  <div class="row"><button id="zipBtn" disabled>&#128230; Download stack (ZIP of PNGs)</button></div>
+  <div class="row"><button id="pngBtn" disabled>&#128247; Download displayed frame (PNG)</button></div>
+
+  <h2>Simulation</h2>
+  <div class="row"><label>seed</label><input type="number" id="seedIn" value="42"></div>
+  <div class="row"><label>expression / laser</label><input type="range" id="exprIn" min="0.2" max="6" step="0.1" value="2"><span id="exprVal">2.0&times;</span></div>
+  <div class="row"><label>live speed</label>
+    <select id="speedIn"><option value="1" selected>1&times; real time</option><option value="5">5&times;</option><option value="20">20&times;</option><option value="60">60&times;</option></select>
+    <button id="liveBtn">&#8214; Pause live</button>
+    <button id="resetBtn">&#8635; Reset</button>
+  </div>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--gfp)"></span>GFP (MS2, 3′UTR)</span>
+    <span><span class="dot" style="background:var(--mcherry)"></span>mCherry (PP7, intron)</span>
+  </div>
+  <div id="msg"></div>
+
+  <div class="sep"></div>
+  <h2>View / playback</h2>
+  <div class="row">
+    <label><input type="checkbox" id="movieIn" checked> live confocal movie</label>
+    <label>fps</label>
+    <select id="movieFpsIn"><option value="1">1</option><option value="2">2</option><option value="4" selected>4</option><option value="8">8</option></select>
+  </div>
+  <div class="row">
+    <button id="playBtn" disabled>&#9654;</button>
+    <input type="range" id="frameSlider" min="0" max="99" value="0" step="1" style="flex:1" disabled>
+    <span id="frameLbl" style="font-size:11px;color:var(--dim)">–</span>
+  </div>
+  <div class="row">
+    <label>fps</label>
+    <select id="fpsIn" disabled>
+      <option value="0.038">real (1/26 s)</option><option value="0.5">0.5</option>
+      <option value="1">1</option><option value="2">2</option><option value="4" selected>4</option><option value="10">10</option>
+    </select>
+    <label><input type="checkbox" id="denoiseIn" disabled> 3-frame average</label>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="showG" checked> GFP</label>
+    <label><input type="checkbox" id="showM" checked> mCherry</label>
+    <label>display gain</label><input type="range" id="gainIn" min="1" max="20" step="0.5" value="6">
+  </div>
+  <canvas id="statsCv" width="512" height="150"></canvas>
+
+  <details>
+    <summary>Model &amp; microscope parameters</summary>
+    <ul>
+      <li><b>Gene:</b> telegraph (bursting) switch — mean OFF ≈ 5 min, mean ON ≈ 5 min; the active allele is high-output (~1 transcript / 4 s). The nucleus is <i>seeded with a pre-existing mRNA pool</i> (~170 nuclear + 60 cytoplasmic) so it starts full, as in highly expressing cells.</li>
+      <li><b>Transcript:</b> 5 kb pre-mRNA, elongation ≈ 2.1 kb/min. PP7 hairpins inside the intron (mCherry lights up ~42% through), MS2 hairpins in the 3′UTR (GFP lights up ~85% through).</li>
+      <li><b>Termination:</b> at 5 kb the RNP is released; Brownian diffusion with D ≈ 0.012 µm²/s (nucleus and cytoplasm).</li>
+      <li><b>Splicing:</b> 100% of pre-mRNAs splice 10–20 s after termination, confined near the locus (reduced mobility until spliced) so splicing completes within ≲1 µm of the transcription site — intron lariat (mCherry) decays there.</li>
+      <li><b>Export:</b> ~60% of spliced mRNAs commit to export after a waiting time (~15 min exponential); the rest are retained in the nucleus. Export is directed to nuclear pore complexes (≈ 25 s transit), then cytoplasmic diffusion (D ≈ 0.012 µm²/s).</li>
+      <li><b>Translation:</b> 7–20 min after entering the cytoplasm the ribosome-engaged mRNA is translated and the GFP signal disappears over ~25 s.</li>
+      <li><b>Confocal:</b> 512×512 px, 50 nm/px; Gaussian PSF σ ≈ 93 nm (FWHM ≈ 220 nm, pinhole-filtered); photons per pixel sampled <i>Poisson</i> (true single-photon counting); dark/autofluorescence background ≈ 0.05 pcp/px/dwell; ±3% laser fluctuation per frame.</li>
+      <li><b>Raster timing:</b> the scan is temporally encoded — pixel row <i>r</i> is acquired at t₀ + r·(512·dwell), and the simulation advances with the beam, so diffusion, blinking, splicing and translational quench smear/distort each frame exactly as in a real confocal acquisition.</li>
+      <li><b>Brightness:</b> MS2-GFP array ≈ 260 detected photons/frame, PP7-mCherry ≈ 170 (at 1× expression), collapsed to the diffraction limit.</li>
+      <li><b>Timing:</b> frame time = 512² × 100 µs = 26.2 s for the captured stack; the live movie streams equivalent photon-counted exposures at 1–8 fps so the cell animates continuously in real time.</li>
+    </ul>
+  </details>
+</section>
+
+<section id="view">
+  <div class="stage">
+    <canvas id="liveCv" class="img" width="512" height="512"></canvas>
+    <div id="hud"></div>
+  </div>
+  <div class="stage">
+    <canvas id="capCv" class="img" width="512" height="512"></canvas>
+    <div id="hud2" style="position:absolute;left:8px;top:8px;background:rgba(5,8,14,.72);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:11px;pointer-events:none">confocal stack (raw photon counts)</div>
+  </div>
+</section>
+</main>
+
+<script>
+'use strict';
+/* ============================================================
+   Transcriptional bursting + simulated confocal (MS2/PP7)
+   All lengths in nm unless noted; time in seconds.
+   ============================================================ */
+try{
+// ---------- utilities ----------
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rand=mulberry32(12345);
+let _spareG=null;
+function gauss(){ if(_spareG!==null){const s=_spareG;_spareG=null;return s;}
+  let u=Math.max(rand(),1e-12),v=rand(),r=Math.sqrt(-2*Math.log(u)),th=2*Math.PI*v;
+  _spareG=r*Math.sin(th); return r*Math.cos(th); }
+function expo(mean){ return -mean*Math.log(1-rand()); }
+function poisson(lam){
+  if(lam<=0)return 0;
+  if(lam<12){ let L=Math.exp(-lam),k=0,p=1; do{k++;p*=rand();}while(p>L); return k-1; }
+  const c=Math.round(lam+Math.sqrt(lam)*gauss()); return c<0?0:c;
+}
+
+// ---------- constants ----------
+const N=512, PX=50, FOV=N*PX;                    // 25600 nm
+const CX=12800, CY=13600, RN=9200;               // nucleus centre/radius (nm)
+const CELL_BASE=11000;
+const SIGMA_NM=93, SIGMA_PX=SIGMA_NM/PX;         // PSF
+const KR=Math.ceil(4*SIGMA_PX);                  // kernel half-size (px)
+const B_G=260, B_M=170;                          // photons/frame per label @1x
+const LAM_BG=0.05;                               // background pcp/px/dwell
+const NPORIZ=10;
+const V_EL=5000/143;                             // nt/s  (5 kb in ~2.4 min)
+const D_NUC=0.012, D_CYTO=0.012;                 // um^2/s (MS2/PP7 particle range)
+const V_EXP=400;                                 // nm/s directed export
+const MAX_TX=460;                                // hard cap on concurrent RNPs
+const FADE_G=25, FADE_M=20, FADE_D=70;           // fade times (s)
+
+const S={NASCENT:0,NUC:1,CYTO:2};
+
+// cell boundary radius as function of angle
+function cellR(th){ return CELL_BASE*(1+0.07*Math.sin(3*th+1.0)+0.05*Math.cos(2*th)); }
+const pores=[]; { const rr=mulberry32(777);
+  for(let i=0;i<NPORIZ;i++){ const a=(i+0.15+0.7*rr())/NPORIZ*2*Math.PI;
+    pores.push({a, rim:[CX+Math.cos(a)*(RN+150), CY+Math.sin(a)*(RN+150)],
+                   out:[CX+Math.cos(a)*(RN+900), CY+Math.sin(a)*(RN+900)]}); } }
+
+// ---------- PSF kernel ----------
+const KW=2*KR+1;
+const kern=(()=>{ const w=new Float64Array(KW*KW); let s=0;
+  for(let j=0;j<KW;j++)for(let i=0;i<KW;i++){
+    const dx=i-KR,dy=j-KR,v=Math.exp(-(dx*dx+dy*dy)/(2*SIGMA_PX*SIGMA_PX));
+    w[j*KW+i]=v; s+=v; }
+  for(let k=0;k<w.length;k++)w[k]/=s; return w; })();
+
+// ---------- simulation ----------
+class Sim{
+  constructor(seed){ this.reset(seed); }
+  reset(seed){
+    this.rng=mulberry32(seed>>>0); rand=this.rng; _spareG=null;
+    this.t=0;
+    const ga=this.rng()*2*Math.PI, gr=0.5*RN;
+    this.gene={x:CX+Math.cos(ga)*gr, y:CY+Math.sin(ga)*gr, on:false, timer:40};
+    this.tx=[]; this.nextId=1;
+    this.seedPopulation(170,60); // pre-existing mRNA pool: nucleus starts full
+  }
+  makeMature(x,y,state){
+    const tr={ id:this.nextId++, state, x, y, born:this.t, L:5000, Lmax:5000,
+      pp7:false, ms2:true, spliceDelay:0,
+      translateDelay:400+this.rng()*800,
+      resolved:true, spliced:true, exporting:false, crossed:false, poreI:0,
+      mFade:this.t-1000, gFade:null, degradeAt:null, gA:1, mA:1, cytoT:null, exportWait:null };
+    if(state===S.NUC){
+      if(this.rng()<0.6) tr.exportWait=this.t+expo(900);
+      else tr.degradeAt=this.t+400+expo(1200);
+    }else tr.cytoT=this.t-this.rng()*300;
+    return tr;
+  }
+  seedPopulation(nNuc,nCyto){
+    for(let i=0;i<nNuc;i++){
+      const a=this.rng()*2*Math.PI, r=Math.sqrt(this.rng())*(RN-300);
+      this.tx.push(this.makeMature(CX+Math.cos(a)*r, CY+Math.sin(a)*r, S.NUC));
+    }
+    for(let i=0;i<nCyto;i++){
+      const a=this.rng()*2*Math.PI, r=RN+400+this.rng()*(cellR(a)-RN-700);
+      this.tx.push(this.makeMature(CX+Math.cos(a)*r, CY+Math.sin(a)*r, S.CYTO));
+    }
+  }
+  spawn(){
+    this.tx.push({ id:this.nextId++, state:S.NASCENT,
+      x:this.gene.x+gauss()*50, y:this.gene.y+gauss()*50,
+      born:this.t, L:0, Lmax:5000, pp7:false, ms2:false,
+      spliceDelay:10+this.rng()*10,   // spliced 10-20 s after termination
+      translateDelay:400+this.rng()*800,
+      resolved:false, spliced:false, exporting:false, crossed:false, poreI:0,
+      mFade:null, gFade:null, degradeAt:null, gA:1, mA:1, cytoT:null, exportWait:null });
+  }
+  step(dt){ // advance by dt seconds in <=1 s substeps
+    let acc=0;
+    while(acc<dt-1e-9){ const h=Math.min(1,dt-acc); this.advance(h); acc+=h; }
+  }
+  advance(dt){
+    const t0=this.t; this.t+=dt;
+    const g=this.gene;
+    g.timer-=dt;
+    if(g.timer<=0){ g.on=!g.on; g.timer=expo(300); }
+    if(g.on && this.tx.length<MAX_TX && this.rng()<dt/4) this.spawn();
+
+    for(let i=this.tx.length-1;i>=0;i--){
+      const tr=this.tx[i];
+      if(tr.state===S.NASCENT){
+        tr.x+=gauss()*40; tr.y+=gauss()*40;
+        // nascent RNP tethered at the transcription factory (<200 nm)
+        const dx=this.gene.x-tr.x, dy=this.gene.y-tr.y, dd=Math.hypot(dx,dy);
+        if(dd>200){ const f=(dd-200)/dd; tr.x+=dx*f; tr.y+=dy*f; }
+        tr.L+=V_EL*dt;
+        tr.pp7=tr.pp7||tr.L>0.42*tr.Lmax;
+        tr.ms2=tr.ms2||tr.L>0.85*tr.Lmax;
+        if(tr.L>=tr.Lmax){ tr.state=S.NUC; tr.relT=this.t; }
+        continue;
+      }
+      // alphas
+      tr.gA=1; tr.mA=1;
+      if(tr.mFade!==null) tr.mA=Math.max(0,1-(this.t-tr.mFade)/FADE_M);
+      if(tr.gFade!==null) tr.gA=Math.max(0,1-(this.t-tr.gFade)/FADE_G);
+      if(tr.degradeAt!==null && this.t>=tr.degradeAt){
+        const d=Math.max(0,1-(this.t-tr.degradeAt)/FADE_D);
+        tr.gA=Math.min(tr.gA,d); tr.mA=Math.min(tr.mA,d);
+      }
+      if(tr.gA<=0&&tr.mA<=0){ this.tx.splice(i,1); continue; }
+
+      if(tr.state===S.NUC){
+        let sd=Math.sqrt(2*D_NUC*dt)*1000;
+        if(!tr.spliced) sd*=0.35; // pre-mRNA held near the locus while splicing
+        tr.x+=gauss()*sd; tr.y+=gauss()*sd;
+        // splice decision (co-local, shortly after termination)
+        if(!tr.resolved && this.t>=tr.relT+tr.spliceDelay){
+          tr.resolved=true;
+          tr.spliced=true; tr.mFade=this.t;
+          if(this.rng()<0.6) tr.exportWait=this.t+expo(900); // commit to export later
+          else tr.degradeAt=this.t+300+expo(600);             // nuclear retention, then decay
+        }
+        if(!tr.exporting && tr.exportWait!==null && this.t>=tr.exportWait){
+          tr.exportWait=null; tr.exporting=true; tr.poreI=(this.rng()*NPORIZ)|0;
+        }
+        if(tr.exporting){
+          const tg=pores[tr.poreI].rim;
+          let dx=tg[0]-tr.x, dy=tg[1]-tr.y, d=Math.hypot(dx,dy);
+          if(d<250){ tr.state=S.CYTO; tr.cytoT=this.t; tr.x=pores[tr.poreI].out[0]; tr.y=pores[tr.poreI].out[1]; }
+          else{ const st=Math.min(d,V_EXP*dt); tr.x+=dx/d*st+gauss()*20; tr.y+=dy/d*st+gauss()*20; }
+        }else{
+          // confine to nucleus
+          const dx=tr.x-CX, dy=tr.y-CY, d=Math.hypot(dx,dy), lim=RN-80;
+          if(d>lim){ tr.x=CX+dx/d*lim; tr.y=CY+dy/d*lim; }
+        }
+      }else{ // CYTO
+        if(tr.gFade===null && this.t>tr.cytoT+tr.translateDelay) tr.gFade=this.t;
+        const sd=Math.sqrt(2*D_CYTO*dt)*1000;
+        tr.x+=gauss()*sd; tr.y+=gauss()*sd;
+        // confine to cytoplasmic shell
+        let dx=tr.x-CX, dy=tr.y-CY, d=Math.hypot(dx,dy), th=Math.atan2(dy,dx);
+        const rout=cellR(th)-150;
+        if(d>rout){ tr.x=CX+dx/d*rout; tr.y=CY+dy/d*rout; }
+        const rin=RN+200;
+        if(d<rin){ tr.x=CX+dx/(d||1)*rin; tr.y=CY+dy/(d||1)*rin; }
+      }
+    }
+  }
+  emit(){ // -> [{x,y,g,m}] instantaneous fluorophore list
+    const out=[];
+    for(const tr of this.tx){
+      let g=0,m=0;
+      if(tr.state===S.NASCENT){ g=tr.ms2?B_G:0; m=tr.pp7?B_M:0; }
+      else { g=B_G*tr.gA; m=B_M*tr.mA; }
+      if(g>0.5||m>0.5) out.push({x:tr.x,y:tr.y,g,m});
+    }
+    return out;
+  }
+  counts(){
+    let nuc=0,cyto=0,on=this.gene.on;
+    for(const tr of this.tx){
+      if(tr.gA<=0)continue;
+      if(tr.state===S.CYTO)cyto++; else nuc++;
+    }
+    return {on,nuc,cyto};
+  }
+}
+
+// ---------- world constants exposed for renderers ----------
+const sim=new Sim(42);
+
+// ---------- ideal (live) renderer ----------
+const liveCv=document.getElementById('liveCv'), lctx=liveCv.getContext('2d');
+function makeGlow(col){ const c=document.createElement('canvas'); c.width=c.height=32;
+  const x=c.getContext('2d'), g=x.createRadialGradient(16,16,0,16,16,16);
+  g.addColorStop(0,col(0.95)); g.addColorStop(0.35,col(0.5)); g.addColorStop(1,col(0));
+  x.fillStyle=g; x.fillRect(0,0,32,32); return c; }
+const glowG=makeGlow(a=>'rgba(70,255,130,'+a+')'), glowM=makeGlow(a=>'rgba(255,80,80,'+a+')');
+function drawIdeal(){
+  const s=512/FOV;
+  lctx.setTransform(1,0,0,1,0,0);
+  lctx.fillStyle='#04060c'; lctx.fillRect(0,0,512,512);
+  // cell
+  lctx.beginPath();
+  for(let i=0;i<=180;i++){ const th=i/180*2*Math.PI, r=cellR(th)*s;
+    const x=256+Math.cos(th)*r, y=256+Math.sin(th)*r;
+    i?lctx.lineTo(x,y):lctx.moveTo(x,y); }
+  lctx.closePath();
+  lctx.strokeStyle='rgba(120,140,180,.35)'; lctx.lineWidth=1.5; lctx.stroke();
+  lctx.fillStyle='rgba(90,110,160,.045)'; lctx.fill();
+  // nucleus
+  lctx.beginPath(); lctx.arc(CX*s,CY*s,RN*s,0,2*Math.PI);
+  lctx.fillStyle='rgba(80,120,255,.07)'; lctx.fill();
+  lctx.strokeStyle='rgba(110,150,255,.4)'; lctx.lineWidth=1.5; lctx.stroke();
+  // pores
+  lctx.fillStyle='rgba(160,190,255,.8)';
+  for(const p of pores){ lctx.beginPath(); lctx.arc(p.rim[0]*s,p.rim[1]*s,2.2,0,2*Math.PI); lctx.fill(); }
+  // gene locus
+  lctx.save(); lctx.translate(sim.gene.x*s,sim.gene.y*s); lctx.rotate(Math.PI/4);
+  lctx.strokeStyle=sim.gene.on?'#ff9df5':'rgba(255,157,245,.3)';
+  lctx.strokeRect(-4,-4,8,8); lctx.restore();
+  // molecules (sprite glows, additive)
+  lctx.globalCompositeOperation='lighter';
+  for(const e of sim.emit()){
+    const x=e.x*s-9, y=e.y*s-9;
+    if(e.m>0.5){ lctx.globalAlpha=Math.min(1,e.m/B_M*0.9); lctx.drawImage(glowM,x,y,18,18); }
+    if(e.g>0.5){ lctx.globalAlpha=Math.min(1,e.g/B_G*0.9); lctx.drawImage(glowG,x,y,18,18); }
+  }
+  lctx.globalAlpha=1; lctx.globalCompositeOperation='source-over';
+  // HUD
+  const c=sim.counts();
+  document.getElementById('hud').innerHTML=
+    't = '+(sim.t/60).toFixed(1)+' min &nbsp; gene: <b style="color:'+(c.on?'#ff9df5':'#8b96a8')+'">'+(c.on?'ON':'OFF')+'</b><br>'+
+    'nuclear mRNAs: '+c.nuc+' &nbsp; cytoplasmic: '+c.cyto+' &nbsp; total RNP: '+sim.tx.length;
+}
+
+// ---------- confocal renderer ----------
+const bufG=new Float32Array(N*N), bufM=new Float32Array(N*N);
+function splat(buf,xn,yn,lam){
+  if(lam<=0.01)return;
+  const ix=Math.round(xn/PX), iy=Math.round(yn/PX);
+  const x0=ix-KR,x1=ix+KR,y0=iy-KR,y1=iy+KR;
+  for(let yy=y0,j=0;yy<=y1;yy++,j++){
+    if(yy<0||yy>=N)continue;
+    const row=yy*N;
+    for(let xx=x0,i=0;xx<=x1;xx++,i++){
+      if(xx<0||xx>=N)continue;
+      buf[row+xx]+=lam*kern[j*KW+i];
+    }
+  }
+}
+let laserFluct=1;
+// Separable, unit-sum Gaussian weights for row-accurate raster splatting.
+const S2=SIGMA_PX*SIGMA_PX, SUBS=8, KTI=2*KR*SUBS+1;
+const WT=(()=>{ const t=new Float64Array(KTI);
+  // normalize so that sums over INTEGER pixel offsets equal 1 (unit photons/axis)
+  let zi=0; for(let k=-KR;k<=KR;k++) zi+=Math.exp(-(k*k)/(2*S2));
+  for(let i=0;i<KTI;i++){ const d=i/SUBS-KR; t[i]=Math.exp(-d*d/(2*S2))/zi; }
+  return t; })();
+function gw(d){ const i=Math.round(d*SUBS)+KR*SUBS; return (i<0||i>=KTI)?0:WT[i]; }
+function splatRow(buf,r,obj,lam){
+  const yc=obj.y/PX, xc=obj.x/PX;
+  const wv=gw((r+0.5)-yc); if(wv===0)return;
+  const row=r*N;
+  const c0=Math.max(0,Math.ceil(xc-KR)), c1=Math.min(N-1,Math.floor(xc+KR));
+  for(let c=c0;c<=c1;c++) buf[row+c]+=lam*wv*gw(c+0.5-xc);
+}
+// T_scan: cell-seconds spanned by one raster scan (null => snapshot).
+// When scanned, pixel row r is acquired at t0 + r*(T_scan/N) and the
+// simulation advances with the beam, so diffusion, blinking, splicing and
+// translational quench all distort the image the way a real scan does.
+function renderConfocal(T_scan){
+  const expr=parseFloat(document.getElementById('exprIn').value)*laserFluct;
+  bufG.fill(0); bufM.fill(0);
+  if(T_scan && T_scan>=0.5){
+    const rowT=T_scan/N;
+    sim.step(rowT/2); // center the first row's acquisition window on t_0
+    for(let r=0;r<N;r++){
+      for(const tr of sim.tx){
+        let g=0,m=0;
+        if(tr.state===S.NASCENT){ g=tr.ms2?B_G:0; m=tr.pp7?B_M:0; }
+        else { g=B_G*tr.gA; m=B_M*tr.mA; }
+        if(g>0.5) splatRow(bufG,r,tr,g*expr);
+        if(m>0.5) splatRow(bufM,r,tr,m*expr);
+      }
+      sim.step(rowT);
+    }
+  }else{
+    for(const e of sim.emit()){
+      splat(bufG,e.x,e.y,e.g*expr);
+      splat(bufM,e.x,e.y,e.m*expr);
+    }
+  }
+  const gC=new Uint8Array(N*N), mC=new Uint8Array(N*N);
+  const bg=LAM_BG*laserFluct;
+  for(let i=0;i<N*N;i++){
+    let c=poisson(bufG[i]+bg); if(c>255)c=255; gC[i]=c;
+    c=poisson(bufM[i]+bg); if(c>255)c=255; mC[i]=c;
+  }
+  return {g:gC,m:mC};
+}
+
+// ---------- capture orchestration ----------
+let frames=[], summaries=[], capturing=false, abortCap=false;
+const frames_=()=>parseInt(document.getElementById('framesIn').value)||100;
+const dwellUs=()=>parseFloat(document.getElementById('dwellIn').value)||100;
+const frameDt=()=>N*N*dwellUs()*1e-6;
+
+function setProg(f,txt){
+  document.getElementById('progWrap').style.display=f===null?'none':'block';
+  if(f!==null){ document.getElementById('progFill').style.width=(f*100).toFixed(1)+'%';
+    document.getElementById('progTxt').textContent=txt; }
+}
+async function runCapture(){
+  if(capturing)return;
+  capturing=true; abortCap=false;
+  document.getElementById('capBtn').disabled=true;
+  document.getElementById('stopBtn').disabled=false;
+  const seed=parseInt(document.getElementById('seedIn').value)||0;
+  const nf=frames_(), fd=frameDt();
+  frames=[]; summaries=[];
+  sim.reset(seed);
+  const t0=performance.now();
+  for(let f=0;f<nf;f++){
+    if(abortCap)break;
+    laserFluct=0.97+0.06*rand();
+    const fr=renderConfocal(fd); // steps the sim across the raster scan
+    const c=sim.counts();
+    summaries.push({t:sim.t,on:c.on?1:0,nuc:c.nuc,cyto:c.cyto});
+    frames.push(fr);
+    setProg((f+1)/nf,'frame '+(f+1)+'/'+nf+'  •  cell time '+(sim.t/60).toFixed(1)+' min  •  '+((performance.now()-t0)/1000).toFixed(1)+' s elapsed');
+    if(f%8===7||f===nf-1) await new Promise(r=>setTimeout(r,0));
+  }
+  capturing=false;
+  document.getElementById('capBtn').disabled=false;
+  document.getElementById('stopBtn').disabled=true;
+  setProg(null);
+  if(frames.length){
+    document.getElementById('msg').textContent='Captured '+frames.length+' frames in '+((performance.now()-t0)/1000).toFixed(1)+' s.';
+    onCaptureDone();
+  }
+}
+function onCaptureDone(){
+  const sl=document.getElementById('frameSlider');
+  sl.max=frames.length-1; sl.value=0;
+  document.getElementById('zipBtn').disabled=false;
+  document.getElementById('pngBtn').disabled=false;
+  syncPlaybackUI();
+  if(!movieOn()) drawPlayback();
+  drawStats();
+  document.getElementById('statsCv').style.display='block';
+}
+function syncPlaybackUI(){
+  const pb=!movieOn()&&frames.length>0;
+  document.getElementById('playBtn').disabled=!pb;
+  document.getElementById('frameSlider').disabled=!pb;
+  ['fpsIn','denoiseIn'].forEach(id=>document.getElementById(id).disabled=!pb);
+}
+
+// ---------- playback / composition ----------
+const capCv=document.getElementById('capCv'), cctx=capCv.getContext('2d');
+let playIdx=0, playing=false, playTimer=null;
+function getData(i){
+  let g=frames[i].g,m=frames[i].m;
+  if(document.getElementById('denoiseIn').checked && frames.length>2){
+    const a=frames[Math.max(0,i-1)],b=frames[Math.min(frames.length-1,i+1)];
+    const gg=new Uint8Array(N*N),mm=new Uint8Array(N*N);
+    for(let k=0;k<N*N;k++){ gg[k]=(a.g[k]+g[k]+b.g[k])/3; mm[k]=(a.m[k]+m[k]+b.m[k])/3; }
+    g=gg;m=mm;
+  }
+  return {g,m};
+}
+function paintData(g,m){
+  const gain=parseFloat(document.getElementById('gainIn').value);
+  const sG=document.getElementById('showG').checked, sM=document.getElementById('showM').checked;
+  const img=cctx.createImageData(N,N), d=img.data;
+  for(let k=0,p=0;k<N*N;k++,p+=4){
+    let gv=sG?Math.min(255,g[k]*gain):0;
+    let mv=sM?Math.min(255,m[k]*gain):0;
+    gv=255*Math.pow(gv/255,0.8); mv=255*Math.pow(mv/255,0.8);
+    const hi=Math.max(gv,mv); let w=hi>210?(hi-210)/45*180:0;
+    d[p]  =Math.min(255,mv+0.08*gv+w);
+    d[p+1]=Math.min(255,gv+0.10*mv+w);
+    d[p+2]=Math.min(255,0.06*mv+0.02*gv+w*0.7);
+    d[p+3]=255;
+  }
+  cctx.putImageData(img,0,0);
+}
+function compose(i){
+  const {g,m}=getData(i);
+  paintData(g,m);
+  document.getElementById('frameLbl').textContent=(i+1)+'/'+frames.length+'  ('+(summaries[i]? (summaries[i].t/60).toFixed(1):'?')+' min)';
+}
+function drawPlayback(){ if(frames.length&&!movieOn()) compose(playIdx); }
+function tickPlay(){
+  if(!playing||movieOn())return;
+  playIdx=(playIdx+1)%frames.length;
+  document.getElementById('frameSlider').value=playIdx;
+  compose(playIdx);
+  playTimer=setTimeout(tickPlay,1000/parseFloat(document.getElementById('fpsIn').value));
+}
+
+// ---------- stats chart ----------
+function drawStats(){
+  const cv=document.getElementById('statsCv'),x=cv.getContext('2d');
+  x.fillStyle='#0d1119';x.fillRect(0,0,512,150);
+  const n=summaries.length;if(!n)return;
+  // gene trace
+  x.strokeStyle='#ff9df5';x.lineWidth=1.5;x.beginPath();
+  for(let i=0;i<n;i++){ const px=i/(n-1)*500+6, py=summaries[i].on?18:34;
+    i?x.lineTo(px,py):x.moveTo(px,py); }
+  x.stroke();
+  x.fillStyle='#ff9df5';x.font='10px monospace';x.fillText('gene ON',8,16);
+  // molecule traces
+  const maxN=Math.max(4,...summaries.map(s=>s.nuc+s.cyto));
+  const plot=(key,col)=>{ x.strokeStyle=col;x.beginPath();
+    for(let i=0;i<n;i++){ const px=i/(n-1)*500+6, py=140-summaries[i][key]/maxN*90;
+      i?x.lineTo(px,py):x.moveTo(px,py);} x.stroke(); };
+  plot('nuc','#4dff7c'); plot('cyto','#6ea8ff');
+  x.fillStyle='#4dff7c';x.fillText('nuclear GFP-mRNA',120,16);
+  x.fillStyle='#6ea8ff';x.fillText('cytoplasmic',250,16);
+  x.fillStyle='#8b96a8';x.fillText('0',2,142);x.fillText(String(maxN),2,54);
+  x.fillText('cell time 0 – '+(summaries[n-1].t/60).toFixed(1)+' min',330,146);
+}
+
+// ---------- PNG + ZIP ----------
+// Fast PNG encoding: build RGB scanlines, deflate with native CompressionStream
+// (fallback: RFC1951 "stored" blocks — always valid, just larger). Bypasses
+// canvas.toBlob, which can be pathologically slow in some embedders.
+function adler32(u8){let a=1,b=0;for(let i=0;i<u8.length;i++){a=(a+u8[i])%65521;b=(b+a)%65521;}return((b<<16)|a)>>>0;}
+function deflateStored(u8){
+  const out=[0x78,0x01];
+  let pos=0;const total=u8.length;
+  if(total===0){out.push(0x01,0x00,0x00,0xFF,0xFF);}
+  else{ while(pos<total){
+    const fin=(pos+65535>=total)?1:0, n=Math.min(65535,total-pos);
+    out.push(fin, n&0xFF, n>>8, (~n)&0xFF, ((~n)>>8)&0xFF);
+    for(let i=0;i<n;i++)out.push(u8[pos+i]);
+    pos+=n; } }
+  const a=adler32(u8);
+  out.push((a>>>24)&0xFF,(a>>>16)&0xFF,(a>>>8)&0xFF,a&0xFF);
+  return new Uint8Array(out);
+}
+async function deflateNative(u8){
+  const cs=new CompressionStream('deflate-raw');
+  const w=cs.writable.getWriter(); w.write(u8); w.close();
+  const chunks=[];const r=cs.readable.getReader();
+  for(;;){const {done,value}=await r.read();if(done)break;chunks.push(value);}
+  let len=0;for(const c of chunks)len+=c.length;
+  const body=new Uint8Array(len);let o=0;for(const c of chunks){body.set(c,o);o+=c.length;}
+  const z=new Uint8Array(6+body.length);
+  z[0]=0x78;z[1]=0x9C;z.set(body,2);
+  const a=adler32(u8);
+  z[2+body.length]=(a>>>24)&0xFF;z[3+body.length]=(a>>>16)&0xFF;
+  z[4+body.length]=(a>>>8)&0xFF;z[5+body.length]=a&0xFF;
+  return z;
+}
+function pngChunk(type,data){
+  const out=new Uint8Array(12+data.length);
+  const v=new DataView(out.buffer);
+  v.setUint32(0,data.length);
+  for(let i=0;i<4;i++)out[4+i]=type.charCodeAt(i);
+  out.set(data,8);
+  v.setUint32(8+data.length,crc32(out.subarray(4,8+data.length)));
+  return out;
+}
+function frameToRGBA(i){
+  const {g,m}=frames[i];
+  const d=new Uint8ClampedArray(N*N*4);
+  for(let k=0,p=0;k<N*N;k++,p+=4){
+    const gv=Math.min(255,g[k]*6), mv=Math.min(255,m[k]*6);
+    const gv8=255*Math.pow(gv/255,0.8), mv8=255*Math.pow(mv/255,0.8);
+    d[p]=Math.min(255,mv8+0.08*gv8); d[p+1]=Math.min(255,gv8+0.1*mv8);
+    d[p+2]=Math.min(255,0.06*mv8+0.02*gv8); d[p+3]=255;
+  }
+  return d;
+}
+async function pngEncodeRGBA(rgba){
+  const stride=N*3;
+  const raw=new Uint8Array(N*(1+stride)); // filter byte 0 per scanline, RGB
+  for(let y=0;y<N;y++){
+    const ro=y*(1+stride);
+    for(let x=0;x<N;x++){
+      const p=(y*N+x)*4,q=ro+1+x*3;
+      raw[q]=rgba[p];raw[q+1]=rgba[p+1];raw[q+2]=rgba[p+2];
+    }
+  }
+  let idat;
+  if(typeof CompressionStream!=='undefined'){
+    try{ idat=await deflateNative(raw); }catch(e){ idat=deflateStored(raw); }
+  } else idat=deflateStored(raw);
+  const sig=new Uint8Array([0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A]);
+  const ihdr=new Uint8Array(13);const iv=new DataView(ihdr.buffer);
+  iv.setUint32(0,N);iv.setUint32(4,N);
+  ihdr[8]=8;ihdr[9]=2;ihdr[10]=0;ihdr[11]=0;ihdr[12]=0; // 8-bit truecolor RGB
+  const iend=new Uint8Array(0);
+  return new Blob([sig,pngChunk('IHDR',ihdr),pngChunk('IDAT',idat),pngChunk('IEND',iend)],{type:'image/png'});
+}
+function frameToPng(i){ return pngEncodeRGBA(frameToRGBA(i)); }
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC[(c^u8[i])&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function zipEntry(name,data){ // -> Uint8Array (store method)
+  const nb=new TextEncoder().encode(name);
+  const loc=new Uint8Array(30+nb.length);
+  const dv=new DataView(loc.buffer);
+  dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0,true);
+  dv.setUint16(8,0,true);dv.setUint16(10,0,true);dv.setUint16(12,0x5821,true); // dos date 2024-01-01
+  const crc=crc32(data);
+  dv.setUint32(14,crc,true);dv.setUint32(18,data.length,true);dv.setUint32(22,data.length,true);
+  dv.setUint16(26,nb.length,true);dv.setUint16(28,0,true);
+  loc.set(nb,30);
+  const out=[loc,data];
+  const cen=new Uint8Array(46+nb.length); const cv2=new DataView(cen.buffer);
+  cv2.setUint32(0,0x02014b50,true);cv2.setUint16(4,20,true);cv2.setUint16(6,20,true);
+  cv2.setUint16(8,0,true);cv2.setUint16(10,0,true);cv2.setUint16(12,0,true);cv2.setUint16(14,0x5821,true);
+  cv2.setUint32(16,crc,true);cv2.setUint32(20,data.length,true);cv2.setUint32(24,data.length,true);
+  cv2.setUint16(28,nb.length,true);cen.set(nb,46);
+  return {parts:out,cen,offset:0,size:loc.length+data.length};
+}
+async function buildZip2(){
+  const enc=new TextEncoder();
+  const readme=enc.encode(
+'Transcriptional bursting confocal simulation\n'+
+'=============================================\n'+
+'Frames: '+frames.length+' x 512x512 px @ 50 nm/px (FOV 25.6x25.6 um)\n'+
+'Dwell: '+dwellUs()+' us/px  ->  frame time '+frameDt().toFixed(2)+' s\n'+
+'Total cell time: '+(summaries[frames.length-1].t/60).toFixed(1)+' min\n'+
+'Detector: single-photon counting, Poisson shot noise, background '+LAM_BG+' pcp/px/dwell\n'+
+'Raster scan temporally encoded: row r acquired at t0 + r*(512*dwell); physics advances with the beam\n'+
+'PSF: Gaussian sigma '+SIGMA_NM+' nm (FWHM ~220 nm)\n'+
+'Labels: MS2xGFP (3primeUTR), PP7xmCherry (intron)\n'+
+'Channels: G = GFP, R = mCherry (merged RGB)\n');
+  const rows=['t_min,gene_on,nuclear_gfp_mrna,cytoplasmic_gfp_mrna'];
+  summaries.forEach(s=>rows.push(((s.t/60).toFixed(3))+','+s.on+','+s.nuc+','+s.cyto));
+  const items=[];
+  items.push({name:'README.txt',data:readme});
+  items.push({name:'manifest.csv',data:enc.encode(rows.join('\n'))});
+  for(let i=0;i<frames.length;i++){
+    const blob=await frameToPng(i);
+    items.push({name:'frame_'+String(i+1).padStart(3,'0')+'_gfp_mcherry.png',data:new Uint8Array(await blob.arrayBuffer())});
+  }
+  const parts=[],central=[];let offset=0;
+  for(const it of items){
+    const e=zipEntry(it.name,it.data);
+    new DataView(e.cen.buffer).setUint32(42,offset,true); // local-header offset field
+    parts.push(...e.parts);
+    central.push(e.cen);
+    offset+=e.size;
+  }
+  const cdOffset=offset; let cdSize=0;
+  for(const c of central){parts.push(c);cdSize+=c.length;}
+  const eocd=new Uint8Array(22);const ev=new DataView(eocd.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);
+  ev.setUint16(8,items.length,true);ev.setUint16(10,items.length,true);
+  ev.setUint32(12,cdSize,true);ev.setUint32(16,cdOffset,true);ev.setUint16(20,0,true);
+  parts.push(eocd);
+  return new Blob(parts,{type:'application/zip'});
+}
+function saveBlob(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+}
+
+// ---------- clocks ----------
+// The sim advances on a 50 ms timer so it keeps running even where
+// requestAnimationFrame is throttled (hidden/embedded panes); rendering happens
+// in the same tick. "Live confocal movie" streams real photon-counted
+// exposures into the second canvas — the eLife-movie look, continuously.
+let liveRunning=true, lastSimTs=performance.now(), movieAcc=0, movieN=0;
+function movieOn(){ return document.getElementById('movieIn').checked; }
+setInterval(()=>{
+  const now=performance.now();
+  let dt=(now-lastSimTs)/1000; lastSimTs=now;
+  if(dt>0.5)dt=0.5;
+  if(capturing)return; // don't compete with the acquisition loop
+  if(liveRunning) sim.step(dt*parseFloat(document.getElementById('speedIn').value));
+  drawIdeal();
+  if(movieOn()){
+    movieAcc+=dt;
+    const per=1/parseFloat(document.getElementById('movieFpsIn').value);
+    if(movieAcc>=per){
+      // this exposure spans the cell-time covered by the wall interval
+      const T=movieAcc*parseFloat(document.getElementById('speedIn').value);
+      movieAcc=0; movieN++;
+      laserFluct=0.97+0.06*rand();
+      const fr=renderConfocal(T); paintData(fr.g,fr.m);
+      document.getElementById('hud2').innerHTML=
+        'live confocal &bull; exposure '+movieN+' &bull; t='+(sim.t/60).toFixed(1)+' min &bull; single-photon counting';
+    }
+  }
+},50);
+
+// ---------- UI wiring ----------
+function updAcqInfo(){
+  const fd=frameDt();
+  document.getElementById('acqInfo').innerHTML=
+    'frame time = 512&sup2; &times; '+dwellUs()+'&micro;s = <b>'+fd.toFixed(1)+' s</b><br>'+
+    frames_()+' frames &asymp; '+(frames_()*fd/60).toFixed(1)+' min of cell time';
+}
+document.getElementById('framesIn').addEventListener('change',updAcqInfo);
+document.getElementById('dwellIn').addEventListener('change',updAcqInfo);
+updAcqInfo();
+document.getElementById('exprIn').addEventListener('input',e=>{
+  document.getElementById('exprVal').textContent=parseFloat(e.target.value).toFixed(1)+'\u00d7';});
+document.getElementById('capBtn').addEventListener('click',runCapture);
+document.getElementById('stopBtn').addEventListener('click',()=>{abortCap=true;});
+document.getElementById('resetBtn').addEventListener('click',()=>{sim.reset(parseInt(document.getElementById('seedIn').value)||0);});
+document.getElementById('liveBtn').addEventListener('click',e=>{
+  liveRunning=!liveRunning; e.target.textContent=liveRunning?'\u2016 Pause live':'\u25b6 Resume live';});
+document.getElementById('playBtn').addEventListener('click',e=>{
+  playing=!playing; e.innerHTML=playing?'\u2016':'\u25b6';
+  clearTimeout(playTimer); if(playing)tickPlay();});
+document.getElementById('frameSlider').addEventListener('input',e=>{
+  playIdx=parseInt(e.target.value); playing=false;
+  document.getElementById('playBtn').innerHTML='\u25b6'; clearTimeout(playTimer); drawPlayback();});
+['fpsIn','denoiseIn','showG','showM','gainIn'].forEach(id=>
+  document.getElementById(id).addEventListener('input',drawPlayback));
+document.getElementById('movieIn').addEventListener('change',()=>{
+  syncPlaybackUI();
+  if(frames.length&&!movieOn()) drawPlayback();
+});
+document.getElementById('zipBtn').addEventListener('click',async e=>{
+  e.target.disabled=true; e.target.textContent='building ZIP…';
+  const z=await buildZip2();
+  saveBlob(z,'bursting_confocal_stack.zip');
+  e.target.disabled=false; e.target.textContent='\uD83D\uDCE6 Download stack (ZIP of PNGs)';});
+document.getElementById('pngBtn').addEventListener('click',async()=>{
+  const blob=await frameToPng(playIdx);
+  saveBlob(blob,'frame_'+String(playIdx+1).padStart(3,'0')+'.png');});
+
+// ---------- test hooks ----------
+window.SIM={
+  sim, runCapture, get frames(){return frames;}, get summaries(){return summaries;},
+  buildZip:buildZip2, poisson, renderConfocal, setFluct(v){laserFluct=v;},
+  selfTest(n){
+    sim.reset(42);
+    let maxC=0;const t0=performance.now();
+    for(let f=0;f<(n||3);f++){ sim.step(frameDt()); laserFluct=1;
+      const fr=renderConfocal();
+      for(let k=0;k<N*N;k++){ if(fr.g[k]>maxC)maxC=fr.g[k]; if(fr.m[k]>maxC)maxC=fr.m[k]; }
+    }
+    return {ms:Math.round(performance.now()-t0),maxCount:maxC,tXforms:sim.tx.length,geneOn:sim.gene.on,t:sim.t};
+  },
+  selfTestScan(n){
+    sim.reset(42);
+    let maxC=0,sumG=0;const t0=performance.now();
+    for(let f=0;f<(n||3);f++){ laserFluct=1;
+      const fr=renderConfocal(frameDt());
+      for(let k=0;k<N*N;k++){ if(fr.g[k]>maxC)maxC=fr.g[k]; if(fr.m[k]>maxC)maxC=fr.m[k]; sumG+=fr.g[k]; }
+    }
+    return {msPerFrame:Math.round((performance.now()-t0)/(n||3)),maxCount:maxC,sumG:(sumG/(n||3))|0,t:sim.t};
+  }
+};
+}catch(err){ window.__bootError=String(err&&err.stack||err); console.error(err); }
+</script>
+</body>
+</html>
