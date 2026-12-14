@@ -29,7 +29,7 @@ input[type=number],select{background:var(--bg);color:var(--fg);border:1px solid 
 button{background:var(--acc);color:#fff;border:0;border-radius:7px;padding:7px 10px;font-size:13px;cursor:pointer}
 button.g{background:var(--bg);color:var(--fg);border:1px solid var(--bd)}
 .st{font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--fg);margin-top:6px}
-.err{color:#d33;font-size:12px;min-height:16px}
+.err{color:var(--fg);font-size:12px;min-height:16px}
 .note{font-size:12px;color:var(--mut);margin-top:10px}
 .lesson{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--acc);border-radius:10px;padding:12px 14px;margin-bottom:12px}
 .lesson h2{margin:2px 0 4px;font-size:16px}.lesson p{margin:4px 0}
@@ -45,28 +45,38 @@ button.g{background:var(--bg);color:var(--fg);border:1px solid var(--bd)}
 details.lab{margin-top:12px}details.lab>summary{cursor:pointer;font-weight:600;padding:6px 2px}
 .pre{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}.pre button{padding:4px 8px;font-size:12px}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+canvas[hidden],[hidden]{display:none!important}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tabs button{background:var(--bg);color:var(--fg);border:1px solid var(--bd)}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.res{font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin:4px 0}
 </style></head><body>
 <h1>Chaos in the wedge billiard</h1>
 <p class="s">A ball falls under gravity inside a wedge formed by a vertical wall and a floor tilted by the wedge angle θ. Collisions are elastic. The velocity plane plots (x, z) = (V<sub>r</sub>, V<sub>n</sub><sup>2</sup>) after each floor collision, with 2E/m = 2g = 1.</p>
 <section class="lesson" aria-label="Guided lessons">
- <div class="lh"><div id="dots" role="group" aria-label="Lesson steps"></div><span id="lcount" style="color:var(--mut);font-size:12px"></span></div>
+ <div class="tabs" id="tabs" role="group" aria-label="Parts"></div>
+ <div class="lh"><div id="dots" role="group" aria-label="Steps in this part"></div><span id="lcount" style="color:var(--mut);font-size:12px"></span></div>
  <h2 id="lt"></h2><p id="ltxt"></p><div class="q" id="lq"></div><div id="lo"></div><div id="lfb" aria-live="polite"></div>
+ <div id="lsl" hidden style="margin:6px 0">θ = <b id="lthv"></b>° <input id="lth" type="range" min="1" max="89" step="0.1" style="width:min(320px,70%)"> <span style="color:var(--mut);font-size:12px">(restarts a start next to the fixed point)</span></div>
+ <div class="btns" id="lv"></div><div class="res" id="lres" aria-live="polite"></div><canvas id="lcv" width="560" height="170" hidden style="width:560px;max-width:100%;height:auto;margin:4px 0"></canvas>
  <div class="btns"><button class="g" id="lprev">Back</button><button id="lnext">Next</button><button class="g" id="lrep">Replay this setup</button></div>
 </section>
 <div class="row">
  <div class="pane"><h2>Configuration space (^T trajectory)</h2><canvas id="cw"></canvas></div>
  <div class="pane"><h2>Velocity plane: x = V<sub>r</sub> (horizontal), z = V<sub>n</sub><sup>2</sup> (vertical)</h2>
-  <div class="cw"><canvas id="cp"></canvas><canvas id="ov"></canvas></div><div class="bar"><span id="badge" class="badge">Orbit type: –</span><span id="lastc"></span><span>Ringed dot = current state of the tracked orbit</span></div></div>
+  <div class="cw"><canvas id="cp"></canvas><canvas id="ov"></canvas></div><div class="bar"><span id="badge" class="badge">Orbit type: –</span><span id="lastc"></span><span>Ringed dot = current state of the tracked orbit</span></div><div class="bar" style="margin-top:6px"><span>Running Lyapunov exponent λ vs log₁₀(iterations); dashed lines at 10³ and 10⁶</span></div><canvas id="lyc" style="height:70px"></canvas></div>
 </div>
 <details class="lab" id="lab"><summary>Lab: all controls (free exploration)</summary><div class="ctl">
  <div class="box"><h3>Wedge [W]</h3>
   <label>θ = <b id="vth">40.4</b>° (45° and 180°/n are special)</label><input id="th" type="range" min="1" max="89" step="0.1" value="40.4">
   <label>or enter θ <input id="thn" type="number" min="1" max="89" step="0.001" value="40.4"></label>
+  <div class="st" id="nrot"></div>
+  <label>or rotation number n (&gt; 2) <input id="rn1" type="number" step="0.01" value="3" style="width:70px"> <button class="g" id="rgo">Set (R)</button></label>
   <div class="pre" id="pre" aria-label="Angle presets"></div><label><input id="auto" type="checkbox" checked> AutoReset start to fixed point on change</label></div>
  <div class="box"><h3>Initial conditions [N] [G] [F]</h3>
   <label>x₀ <input id="x0" type="number" step="0.01" value="0.2"> z₀ <input id="z0" type="number" step="0.01" value="0.3"></label>
   <div class="err" id="err"></div>
-  <div class="btns"><button id="setn">Set (N)</button><button class="g" id="fix">Fixed point (F)</button></div>
+  <div class="btns"><button id="setn">Set (N)</button><button class="g" id="fix">Fixed point P0</button></div>
+  <label>A(<input id="fm" type="number" value="1" min="0" max="12" style="width:48px">)B(<select id="fn" style="width:auto"><option>1</option><option selected>2</option><option>3</option></select>) <button class="g" id="ff">Find fixed point (F)</button></label>
+  <label>S⁺(<input id="ip" type="number" value="1" min="1" max="6" style="width:48px">) ∩ S⁻(<input id="iq" type="number" value="1" min="1" max="6" style="width:48px">) <button class="g" id="fi">Start there (I)</button></label>
   <label>Mouse on velocity plane:
   <select id="mode" style="width:auto"><option value="ic">pick start (G)</option><option value="zoom">drag zoom box (Z)</option></select></label>
   <div class="btns"><button class="g" id="zr">Reset zoom</button></div></div>
@@ -75,12 +85,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
   <label><input id="lyap" type="checkbox"> ^L Lyapunov exponent</label>
   <label><input id="cloud" type="checkbox"> ^A cloud of 1000 points (area preserving)</label>
   <label><input id="ann" type="checkbox" checked> Annotate velocity plane</label>
+  <label><input id="glob" type="checkbox"> ^G fill global chaos (orange)</label>
+  <label><input id="unf" type="checkbox"> Show unfolded symmetric wedge</label>
+  <label><input id="abc" type="checkbox"> Show A–B curve from its formula (pink)</label>
+  <label><input id="thy" type="checkbox"> Show small-θ theory curves z(1−x²−z)² = c (blue)</label>
   <label>P partition level <select id="pl"><option selected value="-1">off</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
   <label>C color <select id="col" style="width:auto"><option value="auto">auto</option><option value="b">blue</option><option value="g">green</option><option value="c">cyan</option><option value="r">red</option><option value="m">magenta</option><option value="y">yellow</option><option value="w">white/black</option></select></label></div>
  <div class="box"><h3>Run</h3>
   <label>Iterations per frame <b id="vit">20</b><input id="it" type="range" min="1" max="500" value="20"></label>
   <label>Animation speed <b id="vsp">3</b><input id="sp" type="range" min="0.5" max="12" step="0.5" value="3"></label>
   <label>Random orbits <input id="rn" type="number" value="12" min="1" max="60" style="width:60px"> × <input id="rk" type="number" value="2000" min="100" max="20000" step="100" style="width:80px"> its</label>
+  <label>Run to total # <input id="tn" type="number" value="100000" step="10000" style="width:100px"> <button class="g" id="tgo">Go</button></label>
   <div class="btns"><button id="rand">Random orbits</button><button class="g" id="pause">Pause</button><button class="g" id="start">Start over (S)</button></div>
   <div class="st" id="stat"></div></div>
 </div></details>
@@ -134,15 +149,15 @@ function buildPart(){partPts=[];const L=+$('pl').value;if(L<0)return;
  for(let n=1;n<=Math.max(L,0)&&n<=5;n++){cur=cur.map(([x,z])=>mapXZ(x,z).slice(0,2));partPts.push(cur.filter(p=>p[1]>0&&isFinite(p[0])&&isFinite(p[1])));}
  if(L===0)partPts=[];}
 function validIC(x,z){return z>0&&x*x+z<1&&isFinite(x)&&isFinite(z);}
-function reset(clear){cnt=0;cntA=0;lsum=0;lcnt=0;if(clear)drawPlane();}
-function setIC(x,z,newColor){badgeOn=true;lsum=0;lcnt=0;orb={x,z};cls=classify(x,z);if(newColor)color=nextColor();pp=[x+D0,z];cloud=null;
+function reset(clear){cnt=0;cntA=0;lsum=0;lcnt=0;lh=[];ncp=10;if(clear)drawPlane();}
+function setIC(x,z,newColor){badgeOn=true;lsum=0;lcnt=0;lh=[];ncp=10;orb={x,z};ic0=[x,z];cls=classify(x,z);if(newColor)color=nextColor();pp=[x+D0,z];cloud=null;
  if($('cloud').checked)makeCloud();if($('traj').checked)resetTraj();$('x0').value=x.toFixed(5);$('z0').value=z.toFixed(5);dot(x,z,color);}
 function resetTraj(){st=stFromXZ(orb.x,orb.z);trail=[st.p.slice()];wasWall=false;}
 function fixedZ(){return 1/(1+2*C*C);}
 function makeCloud(){cloud=[];let t=0;while(cloud.length<1000&&t++<20000){const x=orb.x+(Math.random()-.5)*.02,z=orb.z+(Math.random()-.5)*.02;if(validIC(x,z))cloud.push([x,z]);}}
 function iterDone(X,Zv,wall){cnt++;lastW=wall;if(!wall)cntA++;if(!validIC(X,Zv)){Zv=Math.max(Zv,1e-9);}
  if($('lyap').checked){const q=mapXZ(pp[0],pp[1]);const dx=q[0]-X,dz=q[1]-Zv,d=Math.hypot(dx,dz);
-  if(d>0&&isFinite(d)){lsum+=Math.log(d/D0);lcnt++;pp=[X+dx*D0/d,Zv+dz*D0/d];}else pp=[X+D0,Zv];}
+  if(d>0&&isFinite(d)){lsum+=Math.log(d/D0);lcnt++;if(lcnt>=ncp){lh.push([Math.log10(lcnt),lsum/lcnt]);ncp=Math.ceil(ncp*1.1)+1;}pp=[X+dx*D0/d,Zv+dz*D0/d];}else pp=[X+D0,Zv];}
  orb={x:X,z:Zv};dot(X,Zv,color);}
 function advSub(t){const n=Math.max(1,Math.ceil(t/0.04));for(let i=0;i<n;i++){adv(st,t/n);trail.push(st.p.slice());}if(trail.length>2500)trail.splice(0,trail.length-2500);}
 function animStep(dt){let rem=dt,gd=0;while(rem>1e-12&&gd++<80){const[t,k]=nextEvent(st);
@@ -152,12 +167,13 @@ function animStep(dt){let rem=dt,gd=0;while(rem>1e-12&&gd++<80){const[t,k]=nextE
 function drawWorld(){const d=devicePixelRatio||1,w=cw.clientWidth,h=cw.clientHeight;
  if(cw.width!==Math.round(w*d)){cw.width=Math.round(w*d);cw.height=Math.round(h*d);}
  W.setTransform(d,0,0,d,0,0);W.clearRect(0,0,w,h);
- const xm=Math.min(Math.max(1.05*Math.tan(th),0.4),6),ym=1.12,sc=Math.min((w-24)/xm,(h-20)/ym),X=x=>12+x*sc,Y=y=>h-10-y*sc;
+ const un=$('unf').checked,xm=Math.min(Math.max(1.05*Math.tan(th),0.4),6),ym=1.12,sc=Math.min((un?w/2-14:w-24)/xm,(h-20)/ym),X=x=>(un?w/2:12)+x*sc,Y=y=>h-10-y*sc;
  W.save();W.beginPath();W.rect(0,0,w,h);W.clip();
  W.strokeStyle=fg();W.lineWidth=2.5;const L=1.15/C;
- W.beginPath();W.moveTo(X(0),Y(1.12));W.lineTo(X(0),Y(0));W.lineTo(X(L*S),Y(L*C));W.stroke();
+ W.beginPath();W.moveTo(X(0),Y(1.12));W.lineTo(X(0),Y(0));W.lineTo(X(L*S),Y(L*C));W.stroke();if(un){W.setLineDash([5,4]);W.beginPath();W.moveTo(X(0),Y(0));W.lineTo(X(-L*S),Y(L*C));W.stroke();W.setLineDash([]);}
  W.setLineDash([4,4]);W.lineWidth=.7;W.strokeStyle=mu();W.beginPath();W.moveTo(0,Y(1));W.lineTo(w,Y(1));W.stroke();W.setLineDash([]);
  if($('traj').checked&&st){if(trail.length>1){W.strokeStyle=color;W.lineWidth=1.1;W.globalAlpha=.85;W.beginPath();trail.forEach((q,i)=>i?W.lineTo(X(q[0]),Y(q[1])):W.moveTo(X(q[0]),Y(q[1])));W.stroke();W.globalAlpha=1;}
+  if(un){W.globalAlpha=.35;W.strokeStyle=color;W.beginPath();trail.forEach((q,i)=>i?W.lineTo(X(-q[0]),Y(q[1])):W.moveTo(X(-q[0]),Y(q[1])));W.stroke();W.fillStyle=color;W.beginPath();W.arc(X(-st.p[0]),Y(st.p[1]),5,0,7);W.fill();W.globalAlpha=1;}
   W.fillStyle=color;W.beginPath();W.arc(X(st.p[0]),Y(st.p[1]),5,0,7);W.fill();}
  else{W.fillStyle=mu();W.font='12px system-ui';W.fillText('Enable ^T to watch the trajectory',16,18);}
  W.restore();}
@@ -167,19 +183,26 @@ function drawOverlay(){const G=geomP();O.setTransform(G.d,0,0,G.d,0,0);O.clearRe
   T('vertex hit: speed limit (parabola)',0,0.86,'center');T('x = 0: head-on bounce',0.02,0.04,'left');T('x > 0: moving up the floor',0.97,0.1,'right');
   T('x < 0: moving down',-0.97,0.1,'left');T('not allowed: too fast',-0.99,0.55,'left');O.textAlign='left';}
  if(orb.x>=Z.x0&&orb.x<=Z.x1&&orb.z>=Z.z0&&orb.z<=Z.z1){O.strokeStyle=fg();O.lineWidth=2;O.beginPath();O.arc(G.X(orb.x),G.Y(orb.z),6,0,7);O.stroke();}
+ if($('abc').checked){const t=Math.tan(th);O.strokeStyle='#d81b60';O.fillStyle='#d81b60';O.lineWidth=1.8;O.beginPath();let f=false;
+  for(let i=0;i<=400;i++){const z=i/400,x=2*Math.sqrt(z)/t-Math.sqrt(1-z);if(x*x+z<=1.0005&&x>=-1){f?O.lineTo(G.X(x),G.Y(z)):O.moveTo(G.X(x),G.Y(z));f=true;}else f=false;}
+  O.stroke();O.font='11px system-ui';O.textAlign='left';O.fillText('(x − 2√z/tanθ)² + z = 1',G.m.l+6,G.m.t+14);}
+ if($('thy').checked){O.save();O.strokeStyle=dark()?'rgba(120,220,255,.8)':'rgba(0,110,170,.8)';O.lineWidth=1;O.setLineDash([3,3]);
+  for(let k=1;k<=9;k++){const c=4/27*k/10,lo=[],up=[];for(let i=0;i<=300;i++){const x=-1+2*i/300,w=1-x*x;if(c>=4*w*w*w/27)continue;const f=z=>z*(w-z)*(w-z);
+    let a=0,b=w/3;for(let j=0;j<40;j++){const m=(a+b)/2;f(m)<c?a=m:b=m;}lo.push([x,a]);a=w/3;b=w;for(let j=0;j<40;j++){const m=(a+b)/2;f(m)>c?a=m:b=m;}up.push([x,a]);}
+   for(const L of [lo,up]){O.beginPath();L.forEach((q,i)=>i?O.lineTo(G.X(q[0]),G.Y(q[1])):O.moveTo(G.X(q[0]),G.Y(q[1])));O.stroke();}}O.restore();}
  if(drag&&drag.cur){O.strokeStyle=fg();O.setLineDash([4,3]);O.strokeRect(drag.x,drag.y,drag.cur[0]-drag.x,drag.cur[1]-drag.y);O.setLineDash([]);}}
-function frame(){
- if(running){
+function frame(){if(jumpTo>cnt&&running&&!cloud){fastIt(Math.min(4000,jumpTo-cnt));if(st)resetTraj();}
+ if(running){if(gl&&gl.lv<400)stepG();
   if(cloud){for(let i=0;i<cloud.length;i++){const q=mapXZ(cloud[i][0],cloud[i][1]);cloud[i]=[q[0],Math.min(Math.max(q[1],1e-9),1)];}cnt++;}
   else if($('traj').checked){if(!st)resetTraj();animStep(0.016*$('sp').value*4);}
   else{const K=+$('it').value;for(let i=0;i<K;i++){const r=mapXZ(orb.x,orb.z);iterDone(r[0],r[1],r[2]);}}
  }
  drawWorld();drawOverlay();
  $('stat').innerHTML='Total # = '+cnt+'<br>A-type = '+cntA+(cnt?' ('+(100*cntA/cnt).toFixed(1)+'%)':'')+
-  '<br>x = '+orb.x.toFixed(5)+'<br>z = '+orb.z.toFixed(5)+($('lyap').checked&&lcnt?'<br>Lyap = '+(lsum/lcnt).toFixed(4):'');
- updBadge();requestAnimationFrame(frame);}
+  '<br>x = '+orb.x.toFixed(5)+'<br>z = '+orb.z.toFixed(5)+($('lyap').checked&&lcnt?'<br>Lyap = '+(lsum/lcnt).toFixed(4):'')+(gl?'<br>^G level = '+gl.lv:'');
+ updBadge();if((fr++&7)===0)drawLyc();requestAnimationFrame(frame);}
 function changeTheta(v,fromNum){v=Math.min(89,Math.max(1,+v));setTheta(v);$('vth').textContent=(+v).toFixed(3).replace(/0+$/,'').replace(/\.$/,'');
- $('th').value=v;if(!fromNum||true)$('thn').value=v;drawPlane();buildPart();drawPlane();reset(false);
+ $('th').value=v;$('lth').value=v;$('lthv').textContent=(+v).toFixed(1);if(!fromNum||true)$('thn').value=v;drawPlane();buildPart();drawPlane();reset(false);updRot(v);
  if($('auto').checked)setIC(0,fixedZ(),true);else if(!validIC(orb.x,orb.z))setIC(0,fixedZ(),true);else{if($('traj').checked)resetTraj();}}
 $('th').oninput=e=>changeTheta(e.target.value);
 $('thn').onchange=e=>changeTheta(e.target.value,true);
@@ -190,7 +213,7 @@ $('zr').onclick=()=>{Z={x0:-1,x1:1,z0:0,z1:1};drawPlane();};
 $('pl').onchange=()=>{buildPart();drawPlane();};
 $('traj').onchange=()=>{if($('traj').checked)resetTraj();};
 $('cloud').onchange=()=>{if($('cloud').checked)makeCloud();else cloud=null;};
-$('lyap').onchange=()=>{lsum=0;lcnt=0;pp=[orb.x+D0,orb.z];};
+$('lyap').onchange=()=>{lsum=0;lcnt=0;lh=[];ncp=10;pp=[orb.x+D0,orb.z];};
 $('it').oninput=()=>$('vit').textContent=$('it').value;$('sp').oninput=()=>$('vsp').textContent=$('sp').value;
 function randomOrbits(N,K){
  for(let i=0;i<N;i++){let x,z,t=0;do{x=(2*Math.random()-1)*.98;z=Math.random()*(1-x*x)*.99;}while(!validIC(x,z)&&t++<100);
@@ -214,54 +237,251 @@ function updBadge(){let t='Orbit type: –',c='';
  if(badgeOn&&cls!==null){const l=cls;if(l<0.02){t='This orbit is regular (quasi-periodic), λ ≈ '+l.toFixed(3);c='ok';}else if(l>0.05){t='This orbit is chaotic, λ = '+l.toFixed(3);c='bad';}else t='Undecided, λ = '+l.toFixed(3);}
  const b=$('badge');if(b.textContent!==t)b.textContent=t;b.className='badge '+c;
  $('lastc').textContent=lastW===null?'':'Last bounce: '+(lastW?'B-type (wall first)':'A-type (floor again)');}
+function trTheta(d){setTheta(d);const z0=fixedZ(),h=1e-6,a=mapXZ(h,z0),b=mapXZ(-h,z0),c=mapXZ(0,z0+h),e=mapXZ(0,z0-h);return (a[0]-b[0])/2/h+(c[1]-e[1])/2/h;}
+function updRot(v){const tr=trTheta(v);let t;if(Math.abs(Math.abs(tr)-2)<1e-3)t='Fixed point parabolic (borderline), trace = '+tr.toFixed(3);else if(Math.abs(tr)<2)t='Fixed point elliptic (stable), rotation number n = '+(2*Math.PI/Math.acos(tr/2)).toFixed(3);else t='Fixed point hyperbolic (unstable), trace = '+tr.toFixed(3);$('nrot').textContent=t;}
+function thetaFromN(n){const T=2*Math.cos(2*Math.PI/n);let lo=1,hi=45;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(trTheta(m)>T)lo=m;else hi=m;}return (lo+hi)/2;}
+function pf(x,z,k){for(let i=0;i<k;i++){const r=mapXZ(x,z);x=r[0];z=r[1];}return [x,z];}
+function typesOf(x,z,k){let t='';for(let i=0;i<k;i++){const r=mapXZ(x,z);t+=r[2]?'B':'A';x=r[0];z=r[1];}return t;}
+function findF(m,n){const k=m+n,pat='A'.repeat(m)+'B'.repeat(n),out=[];
+ for(let t=0;t<600;t++){let x=(2*Math.random()-1)*.95,z=Math.random()*(1-x*x)*.98+1e-4;
+  for(let it=0;it<40;it++){const f=pf(x,z,k),h=1e-7,fx=pf(x+h,z,k),fz=pf(x,z+h,k);
+   const a=(fx[0]-f[0])/h-1,b=(fz[0]-f[0])/h,c=(fx[1]-f[1])/h,d=(fz[1]-f[1])/h-1,r0=f[0]-x,r1=f[1]-z,det=a*d-b*c;if(Math.abs(det)<1e-12)break;
+   let dx=-(d*r0-b*r1)/det,dz=-(-c*r0+a*r1)/det;const sp=Math.hypot(dx,dz);if(sp>.2){dx*=.2/sp;dz*=.2/sp;}x+=dx;z+=dz;if(!(z>0&&x*x+z<1))break;
+   if(sp<1e-12){const f2=pf(x,z,k),ty=typesOf(x,z,k);if(Math.hypot(f2[0]-x,f2[1]-z)<1e-9&&ty.length===k&&(pat+pat).includes(ty)&&!out.some(q=>Math.hypot(q[0]-x,q[1]-z)<1e-5))out.push([x,z,ty,Math.abs(a+d+2)<2]);break;}}}
+ return out.sort((u,v)=>v[0]-u[0]);}
+function ubCurve(q,N){const o=[];for(let i=1;i<N;i++){const u=-1+2*i/N;let x=u,z=1-u*u-1e-9,ok=true;for(let k=0;k<q;k++){const r=mapXZ(x,z);x=r[0];z=r[1];if(!(z>0&&isFinite(x))){ok=false;break;}}o.push(ok?[x,z]:null);}return o;}
+function segX(a,b,c,d){const r=[b[0]-a[0],b[1]-a[1]],q=[d[0]-c[0],d[1]-c[1]],den=r[0]*q[1]-r[1]*q[0];if(Math.abs(den)<1e-14)return null;
+ const t=((c[0]-a[0])*q[1]-(c[1]-a[1])*q[0])/den,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den;return(t>=0&&t<=1&&u>=0&&u<=1)?[a[0]+t*r[0],a[1]+t*r[1]]:null;}
+function findI(p,q,N=1000){const A=ubCurve(q,N),B=ubCurve(p,N).map(a=>a&&[-a[0],a[1]]),res=[],ok=(a,b)=>a&&b&&Math.hypot(a[0]-b[0],a[1]-b[1])<0.05;
+ for(let i=0;i<N-2;i++){if(!ok(A[i],A[i+1]))continue;const a=A[i],b=A[i+1];for(let j=0;j<N-2;j++){if(!ok(B[j],B[j+1]))continue;const c=B[j],d=B[j+1];
+  if(Math.max(a[0],b[0])<Math.min(c[0],d[0])||Math.min(a[0],b[0])>Math.max(c[0],d[0]))continue;
+  const x=segX(a,b,c,d);if(x&&x[1]<0.985&&x[0]*x[0]+x[1]<0.99&&!res.some(r=>Math.hypot(r[0]-x[0],r[1]-x[1])<1e-4))res.push(x);}}
+ return res.sort((u,v)=>Math.abs(u[0])-Math.abs(v[0])||u[1]-v[1]);}
+var gl=null,fc={k:'',s:[],i:0},ic2={k:'',s:[],i:0};
+function stepG(){gl.lv++;gl.pts=gl.pts.map(q=>{const r=mapXZ(q[0],q[1]);return [r[0],Math.max(r[1],1e-9)];});
+ const c=dark()?'rgba(255,170,90,.85)':'rgba(200,90,0,.8)';for(const q of gl.pts){dot(q[0],q[1],c);dot(-q[0],q[1],c);}}
+function startG(){gl=null;if(!$('glob').checked)return;const pts=[];for(let i=1;i<2500;i++){const x=-1+2*i/2500;pts.push([x,1-x*x-1e-9]);}gl={lv:0,pts};}
+$('glob').onchange=startG;
+function doF(){const m=+$('fm').value,n=+$('fn').value,k=th+'|'+m+'|'+n;if(fc.k!==k)fc={k,s:findF(m,n),i:0};
+ if(!fc.s.length){$('err').textContent='No A('+m+')B('+n+') fixed point exists at θ = '+(th*180/Math.PI).toFixed(2)+'°.';return null;}
+ const j=fc.i++%fc.s.length,q=fc.s[j];setIC(q[0],q[1],true);$('err').textContent='A('+m+')B('+n+') fixed point '+(j+1)+' of '+fc.s.length+' (sequence '+q[2]+', '+(q[3]?'stable':'unstable')+'). Press again for the next.';return q;}
+function doI(){const p=+$('ip').value,q=+$('iq').value,k=th+'|'+p+'|'+q;if(ic2.k!==k)ic2={k,s:findI(p,q),i:0};
+ if(!ic2.s.length){$('err').textContent='No intersection of S⁺('+p+') and S⁻('+q+') found at this angle.';return null;}
+ const j=ic2.i++%ic2.s.length,r=ic2.s[j];setIC(r[0],r[1],true);$('err').textContent='Intersection '+(j+1)+' of '+ic2.s.length+' at ('+r[0].toFixed(4)+', '+r[1].toFixed(4)+').';return r;}
+$('ff').onclick=doF;$('fi').onclick=doI;
+$('rgo').onclick=()=>{const n=+$('rn1').value;if(!(n>2)){$('err').textContent='Enter n > 2 (θ runs from 45° down to 1°).';return;}$('err').textContent='';changeTheta(thetaFromN(n));};
+var jumpTo=0,lh=[],ncp=10,fr=0,ic0=[0,.5];
+function fastIt(K){for(let i=0;i<K;i++){const r=mapXZ(orb.x,orb.z);iterDone(r[0],r[1],r[2]);}}
+$('tgo').onclick=()=>{jumpTo=Math.min(+$('tn').value||0,2e6);};
+function drawLyc(){const c=$('lyc'),d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}
+ const g2=c.getContext('2d');g2.setTransform(d,0,0,d,0,0);g2.clearRect(0,0,w,h);g2.font='10px system-ui';g2.fillStyle=mu();g2.strokeStyle=mu();g2.lineWidth=1;
+ const X=v=>30+(v-1)/5*(w-38),mxv=Math.max(0.05,...lh.map(q=>q[1]))*1.15,Y=v=>h-14-Math.max(0,v)/mxv*(h-22);
+ g2.strokeRect(30,6,w-38,h-20);g2.setLineDash([3,3]);for(const k of [3,6]){g2.beginPath();g2.moveTo(X(k),6);g2.lineTo(X(k),h-14);g2.stroke();}g2.setLineDash([]);
+ g2.fillText('10',X(1)-4,h-3);g2.fillText('10³',X(3)-6,h-3);g2.fillText('10⁶',X(6)-14,h-3);g2.fillText('λ',6,16);g2.fillText(mxv.toFixed(2),2,h-14);
+ if(lh.length>1){g2.strokeStyle=fg();g2.lineWidth=1.6;g2.beginPath();lh.forEach((q,i)=>i?g2.lineTo(X(q[0]),Y(q[1])):g2.moveTo(X(q[0]),Y(q[1])));g2.stroke();}}
+const R=(v,d=4)=>(+v).toFixed(d),rnd=(a,b)=>a+Math.random()*(b-a),out=h=>{$('lres').textContent=h;};
+function randValid(){const x=rnd(-.9,.9);return [x,rnd(.02,.95)*(1-x*x)];}
+function periodOf(x,z){let X=x,Z=z;for(let k=1;k<=400;k++){const r=mapXZ(X,Z);X=r[0];Z=r[1];if(Math.hypot(X-x,Z-z)<1e-9)return k;}return 0;}
+function plotScan(rows){const c=$('lcv');c.hidden=false;const g2=c.getContext('2d'),w=c.width,h=c.height;g2.clearRect(0,0,w,h);g2.font='12px system-ui';g2.fillStyle=mu();g2.strokeStyle=mu();
+ const lx=rows.map(r=>Math.log10(r[0])),ly=rows.map(r=>Math.log10(Math.max(r[1],1e-4))),x0=Math.min(...lx)-.1,x1=Math.max(...lx)+.1,y0=Math.min(...ly)-.1,y1=Math.max(...ly)+.1;
+ const X=v=>40+(v-x0)/(x1-x0)*(w-60),Y=v=>h-30-(v-y0)/(y1-y0)*(h-46);g2.strokeRect(40,10,w-60,h-40);g2.fillText('log10 δθ',w/2-20,h-8);g2.fillText('log10 L',2,18);
+ g2.strokeStyle=fg();g2.fillStyle=fg();g2.beginPath();lx.forEach((v,i)=>i?g2.lineTo(X(v),Y(ly[i])):g2.moveTo(X(v),Y(ly[i])));g2.stroke();lx.forEach((v,i)=>{g2.beginPath();g2.arc(X(v),Y(ly[i]),3.5,0,7);g2.fill();});}
+function scan(side){const sv=th*180/Math.PI,rows=[],ds=side===45?[.05,.1,.2,.5,1,2,5,10]:[.5,1,2,5,10,20];
+ for(const d of ds){setTheta(side===45?45+d:90-d);rows.push([d,classify(0.1,0.54,6000)]);}setTheta(sv);
+ const nf=side===45?4:3,P=rows.slice(0,nf).map(r=>[Math.log10(r[0]),Math.log10(Math.max(r[1],1e-6))]),mx=P.reduce((a,q)=>a+q[0],0)/nf,my=P.reduce((a,q)=>a+q[1],0)/nf;
+ const sl=P.reduce((a,q)=>a+(q[0]-mx)*(q[1]-my),0)/P.reduce((a,q)=>a+(q[0]-mx)**2,0);
+ out(rows.map(r=>'δθ = '+r[0]+'°   L = '+R(r[1],4)).join('\n')+'\nFit over the smallest δθ: L ∝ δθ^'+R(sl,2));plotScan(rows);}
+const VER={
+ maps(){const t=Math.tan(th),s=Math.sin(th),e=(1-t*t)/Math.pow(1+t*t,2);let a=null,b=null;
+  for(let i=0;i<5000&&!(a&&b);i++){const [x,z]=randValid(),r=mapXZ(x,z);if(r[2]){if(!b)b=[x,z,r];}else if(!a)a=[x,z,r];}
+  let h='';if(a){const [x,z,r]=a,y=Math.sqrt(z);h+='A-type start ('+R(x)+', '+R(z)+')\n  rule:      z1 = '+R(z,6)+'  x1 = '+R(x-2*y/t,6)+'\n  simulator: z1 = '+R(r[1],6)+'  x1 = '+R(r[0],6)+'\n';}else h+='(no A-type start found at this angle)\n';
+  if(b){const [x,z,r]=b,y=Math.sqrt(z),z1=-z+2*e*Math.pow(y-t*x,2)+2*s*s,x1=(-t*x+y-Math.sqrt(Math.max(z1,0)))/t;h+='B-type start ('+R(x)+', '+R(z)+')\n  rules:     z1 = '+R(z1,6)+'  x1 = '+R(x1,6)+'\n  simulator: z1 = '+R(r[1],6)+'  x1 = '+R(r[0],6);}
+  out(h);},
+ ab(){const t=Math.tan(th);let n=0,m=0,h='';for(const z of [.05,.15,.3,.45,.6]){const x=2*Math.sqrt(z)/t-Math.sqrt(1-z);if(x*x+z>=1)continue;const r=mapXZ(x,z),v=r[0]*r[0]+r[1];n++;m=Math.max(m,Math.abs(v-1));h+='z = '+R(z,2)+': x = '+R(x)+'  maps to  x1² + z1 = '+R(v,10)+'\n';}
+  out(n?h+'(1 means the ball landed exactly in the vertex.) Largest error '+m.toExponential(1):'No sample point of the curve is in the allowed region at this angle.');},
+ fp(){const z0=fixedZ(),r=mapXZ(0,z0);out('z0 = 1/(1 + 2cos²θ) = '+R(z0,6)+'\nmap(0, z0) = ('+R(r[0],8)+', '+R(r[1],8)+')\nThe start was placed at this fixed point.');setIC(0,z0,true);},
+ jac(){const z0=fixedZ(),h=1e-6,a=mapXZ(h,z0),b=mapXZ(-h,z0),c=mapXZ(0,z0+h),d=mapXZ(0,z0-h),J=[[(a[0]-b[0])/2/h,(c[0]-d[0])/2/h],[(a[1]-b[1])/2/h,(c[1]-d[1])/2/h]],tr=J[0][0]+J[1][1],det=J[0][0]*J[1][1]-J[0][1]*J[1][0];
+  let k;if(Math.abs(Math.abs(tr)-2)<1e-3)k='parabolic (borderline)';else if(Math.abs(tr)<2)k='elliptic (stable), rotation number n = '+R(2*Math.PI/Math.acos(tr/2),3);else{const q=Math.sqrt(tr*tr-4);k='hyperbolic (unstable), eigenvalues '+R((tr+q)/2,3)+' and '+R((tr-q)/2,3);}
+  out('θ = '+R(th*180/Math.PI,2)+'°\nJ = [['+R(J[0][0])+', '+R(J[0][1])+'], ['+R(J[1][0])+', '+R(J[1][1])+']]\ntrace = '+R(tr)+'   det = '+R(det,6)+'\n→ '+k);},
+ sym(){let w=0;for(let i=0;i<8;i++){const [x,z]=randValid(),q=mapXZ(x,z),r=mapXZ(-q[0],q[1]);w=Math.max(w,Math.hypot(-r[0]-x,r[1]-z));}out('Applied S∘M∘S∘M to 8 random points (S: x → −x).\nLargest distance from the starting point: '+w.toExponential(1)+'\nSo M⁻¹ = S∘M∘S and the picture is mirror-symmetric.');},
+ inv(){let x=orb.x,z=orb.z,mn=9,mx=-9;for(let i=0;i<4000;i++){const r=mapXZ(x,z);x=r[0];z=Math.max(r[1],1e-9);const f=z*Math.pow(1-x*x-z,2);mn=Math.min(mn,f);mx=Math.max(mx,f);}
+  out('θ = '+R(th*180/Math.PI,1)+'°, 4000 bounces of the tracked orbit:\nz(1 − x² − z)² ranges from '+R(mn,5)+' to '+R(mx,5)+'\nrelative spread '+R(100*(mx-mn)/mx,2)+'%  (small = good invariant)');},
+ per(){const k=periodOf(ic0[0],ic0[1]);out('Start ('+R(ic0[0])+', '+R(ic0[1])+'): '+(k?'periodic, period '+k+' bounces':'not periodic within 400 bounces'));},
+ perp(){const x=ic0[0],z=ic0[1]+1e-3;setIC(x,z,true);tracePlane(x,z,400,color);VER.per();},
+ s45(){scan(45);},s90(){scan(90);}};
+const PN=['1 · The system','2 · Simulator tools','3 · Explorations','4 · Derivations','5 · Free lab'],PT=['Tutorial 1','Tutorial 2','Tutorial 3 exercises','Tutorial 3 analysis','all controls'];
 const LS=[
-{t:'The fixed point',th:40.4,ic:'fix',traj:1,
+{p:0,t:'The fixed point',th:40.4,ic:'fix',traj:1,
  x:'A ball falls in a wedge (vertical wall, tilted floor) and bounces elastically. After every floor bounce we plot one dot: x = speed along the floor, z = (speed away from the floor)². Here the ball starts exactly perpendicular to the floor.',
  q:'What will the dot in the velocity plane do?',o:['Stay at one point','Slide along the parabola','Jump around randomly'],a:0,
  w:'Each bounce retraces the same path, so (x, z) never changes: a fixed point. It sits on x = 0 because the impact is head-on.'},
-{t:'A small nudge: quasi-periodic motion',th:40.4,ic:[0.1,0.55],traj:1,
+{p:0,t:'A small nudge: a stable fixed point',th:40.4,ic:[0.1,0.55],traj:1,
  x:'Same wedge (θ = 40.4°), but the start is moved slightly away from the fixed point.',
  q:'What shape will the dots trace?',o:['A closed curve','Random scatter','A spiral toward the vertex'],a:0,
- w:'A closed invariant curve means the motion is quasi-periodic: besides energy there is a second hidden constraint linking x and z. The badge should read Regular.'},
-{t:'Far from the fixed point: chaos',th:40.4,ic:[0.2,0.7],traj:1,
- x:'Now start near the energy limit, where the ball can come close to the wedge vertex.',
+ w:'The orbit stays near P0, so P0 is stable. A closed invariant curve means quasi-periodic motion: besides energy there is a second hidden relation between x and z. The badge reads Regular.'},
+{p:0,t:'A-motion and B-motion',th:40.4,ic:[0.2,0.7],traj:1,
+ x:'After a floor bounce the ball either lands on the floor again (A-type) or hits the wall first (B-type). A-type has an exact rule: z₁ = z₀ and tan θ·x₁ = tan θ·x₀ − 2√z₀. Watch the A/B status line below the plane.',
+ q:'During an A-type bounce, what happens to z (the squared normal speed)?',o:['It stays the same','It doubles','It becomes zero'],a:0,
+ w:'The floor only reverses the normal velocity, so z is unchanged and only x moves. Only wall bounces (B-type) change z. Part 4 derives and tests both rules.'},
+{p:0,t:'Far from the fixed point: chaos',th:40.4,ic:[0.2,0.7],traj:1,
+ x:'This start is near the energy limit, where the ball can come close to the wedge vertex. The badge classifies the ringed orbit.',
  q:'Will the dots form another closed curve?',o:['Yes, a bigger one','No: they scatter over a region','No: they collapse to a point'],a:1,
- w:'Near the vertex nearby paths separate rapidly, so the orbit fills an area. The Lyapunov exponent λ is positive (the badge turns red). Watch the ball: its path never repeats. Note A-type and B-type bounces mix irregularly.'},
-{t:'Mixed phase space at 40.4°',th:40.4,ic:'fix',rand:1,
- x:'We will launch 12 random starts, 1500 bounces each, each in its own color.',
+ w:'Near the vertex nearby paths separate rapidly, so the orbit fills an area and its Lyapunov exponent λ is positive. Both A- and B-type bounces occur, in no regular order.'},
+{p:0,t:'The A–B line and the excluded region',th:40.4,ic:'fix',rand:1,part:1,abc:1,
+ x:'The orange curve from lower left to upper right is the A–B separation line (level 1 of the partition). The pink curve is its formula, derived in Part 4; they coincide. Points on it hit the wedge vertex on the next bounce.',
+ q:'Where does one iteration send a point on the A–B line?',o:['Onto the limiting parabola (vertex hit)','To x = 0','Back to itself'],a:0,
+ w:'A vertex hit means all the energy is kinetic, which is the upper boundary. The map jumps across this line, the origin of global chaos. The large empty region in the middle is B*: chaos cannot enter it.'},
+{p:0,t:'Mixed phase space at 40.4°',th:40.4,ic:'fix',rand:1,
+ x:'We launch 12 random starts, 1500 bounces each, each in its own color.',
  q:'At θ = 40.4°, will every orbit be chaotic?',o:['Yes, all chaotic','No: stable islands and chaos coexist','No: all are regular curves'],a:1,
- w:'For θ < 45° regular curves (islands around the fixed point) sit inside a chaotic sea. The empty regions are stable islands that chaotic orbits cannot enter.'},
-{t:'A special angle: 45°',th:45,ic:'fix',rand:1,
- x:'Same experiment, but the wedge angle is 45°.',
- q:'What do random orbits look like at 45°?',o:['All chaotic','All smooth closed curves','A mixture'],a:1,
- w:'At 45° the system is integrable: a second conserved quantity exists, so every orbit lies on a smooth curve. Chaos needs a small change in angle.'},
-{t:'A large angle: 60°',th:60,ic:'fix',rand:1,
- x:'Finally, a steeper wedge: θ = 60°.',
- q:'What fills the velocity plane?',o:['Closed curves around the fixed point','One chaotic region','Stable islands only'],a:1,
- w:'For θ > 45° the whole plane is unstable (global chaos). Any orbit fills the allowed region; λ ≈ 0.6 is large. Compare this with 45°: a small change in one parameter changes everything.'},
-{t:'What fences the stable islands?',th:40.4,ic:'fix',rand:1,part:3,
- x:'The orange curves are images and pre-images of a collision at the vertex. The map jumps across them.',
+ w:'For θ < 45° regular curves (islands around P0) sit inside a chaotic sea. The empty regions are stable islands that chaotic orbits cannot enter.'},
+{p:0,t:'What fences the stable islands?',th:40.4,ic:'fix',rand:1,part:3,
+ x:'Orange curves are images and pre-images of a collision at the vertex (partition levels 1 to 3). The map jumps across them.',
  q:'Can a smooth closed orbit curve cross an orange curve?',o:['Yes','No'],a:1,
- w:'No. The map is discontinuous on these curves, so smooth invariant curves cannot cross them. They bound the possible stable islands.'},
-{t:'Your turn',th:40.4,ic:'fix',lab:1,
- x:'Open the Lab and explore. Challenges: (1) find the angle presets 25.91° and 34.26° where island chains are known to appear; (2) use the zoom box to look at an island boundary; (3) enable the cloud (^A) to see a blob stretch in chaotic regions but only deform in stable ones.'}];
+ w:'Generally no: the map is discontinuous on these curves, so smooth invariant curves cannot cross them. They bound the possible stable islands. The exceptions at θ = 180°/integer come in Part 4.'},
+{p:0,t:'Higher-order periodic motion',th:40.4,F:[1,2],traj:1,nb:4,
+ x:'Pick a start that repeats A, B, B forever: a fixed point of the sequence A(1)B(2). Its orbit has three points.',
+ q:'How many islands does this orbit visit in the velocity plane?',o:['One','Two','Three'],a:2,
+ w:'One island per bounce of the cycle. The right island (x > 0) is A-type; then the ball goes to the left island and the top island, both B-type. Nearby starts trace closed curves around each island centre.'},
+{p:0,t:'Local chaos inside B*',th:40.4,ic:'fix',ray:[8,0.32],
+ x:'Now launch a row of starts at increasing distance from P0 along the x direction.',
+ q:'Do they all form nested smooth closed curves?',o:['Yes, all the way out','No: island chains and thin chaotic layers appear'],a:1,
+ w:'Further out, a chain of islands (period five at this angle) appears. Where neighbouring curves meet the motion is chaotic but trapped between regular curves: local chaos, unlike global chaos outside B*.'},
+{p:1,t:'Rotation number and resonance (R)',rotn:3,ic:'fix',ray:[8,0.4],
+ x:'Near P0, orbits circle around it with rotation number n (bounces per turn). Option R chooses θ from n; n = 3 gives θ ≈ 34.26°.',
+ q:'What happens near P0 when n is an integer?',o:['Nothing special','Resonance: island chains and chaos form near P0'],a:1,
+ w:'Integer n means orbits close after n bounces instead of filling smooth curves: a resonance. Try non-integer n for comparison.'},
+{p:1,t:'Resonance at n = 4',rotn:4,ic:'fix',ray:[8,0.4],
+ x:'Same experiment at n = 4 (θ ≈ 25.91°). Compare the island chain with n = 3, then try n = 3.5 in the Lab.'},
+{p:1,t:'Lyapunov exponent (^L)',th:60,ic:[0.2,0.3],
+ x:'The badge reports λ, the average exponential rate at which nearby orbits separate. At 40.4° the chaotic orbit had λ ≈ 0.14 and regular orbits had λ ≈ 0.',
+ q:'How strong is the chaos at 60°?',o:['Weaker','About the same','Much stronger'],a:2,
+ w:'λ ≈ 0.6 at 60°. Nearby orbits separate by a factor of about e^0.6 ≈ 1.8 per bounce, so the orbit forgets its start quickly.'},
+{p:1,t:'Running average of λ and Run to total #',th:40.4,ic:[0.2,0.7],jump:200000,
+ x:'The graph under the velocity plane shows the running average of λ against log₁₀(iterations). Vertical dashed lines mark 10³ and 10⁶. The Run to total # command (Lab) jumps ahead; this step runs 200000 bounces.',
+ q:'How does the running estimate behave?',o:['It is exact after a few bounces','It converges slowly, needing thousands of bounces','It stays at zero'],a:1,
+ w:'Convergence is slow because the orbit must cover almost the whole chaotic region before the average is accurate, hence the logarithmic time axis.'},
+{p:1,t:'Area-preserving cloud (^A)',th:40.4,ic:[0.2,0.7],cloud:1,
+ x:'1000 starts in a tiny box are followed together (overlay).',
+ q:'What happens to the cloud in the chaotic sea?',o:['It stays a compact blob','It stretches into a long thin strand','It shrinks to a point'],a:1,
+ w:'Area is conserved (that is why z = y² is plotted), so stretching one way forces shrinking the other way. In a stable region such as (0.1, 0.55) the cloud only deforms.'},
+{p:1,t:'Intersection of separation curves (I)',th:60,I:[1,1],traj:1,
+ x:'Option I starts the ball at the intersection of S⁺(p), points that reach the vertex after p bounces, and S⁻(q), points reached q bounces after leaving it.',
+ q:'How will an orbit started at S⁺(1) ∩ S⁻(1) behave at 60°?',o:['Regular','Globally chaotic'],a:1,
+ w:'Such a point is tied to the vertex both in the past and the future, so it generates strong chaos. At θ = π/integer it acts like an unstable fixed point.'},
+{p:1,t:'Filling the chaotic sea (^G)',th:40.4,ic:'fix',glob:1,
+ x:'^G iterates 2500 points of the upper boundary (the vertex collision) forward again and again and plots them with their mirror images.',
+ q:'Where will the orange points end up?',o:['Everywhere evenly','In the chaotic sea, but not in the stable islands'],a:1,
+ w:'Except at 45°, images of the vertex curve spread through all globally chaotic regions and avoid the stable islands. Try ^G at 45° in the Lab to see nothing fill.'},
+{p:2,t:'Exercise 4: 45° is integrable',th:45,ic:'fix',rand:1,
+ x:'At exactly 45° the walls are perpendicular. In axes along the walls the motion splits into two independent falling bodies, each with its own conserved energy.',
+ q:'What do orbits look like in the velocity plane?',o:['Pairs of horizontal lines (or sets of points)','Filled areas','Random scatter'],a:0,
+ w:'Two conserved energies confine each orbit to z = a and z = 1 − a. When the two periods have an integer ratio the orbit is a finite set of points.'},
+{p:2,t:'Exercise 6: θ = 89°',th:89,ic:[0.2,0.5],traj:1,tr:3000,
+ x:'The floor is nearly flat and the wall is rarely reached.',
+ q:'What pattern slowly fills the velocity plane?',o:['Horizontal lines','Concentric circles','Nothing'],a:0,
+ w:'At 90° z is exactly conserved. At 89° z changes only when the ball occasionally hits the wall, so z stays constant for long stretches and the plane fills with horizontal lines.'},
+{p:2,t:'Exercise 7: θ = 1°',th:1,ic:'fix',rand:1,
+ x:'A very narrow wedge: gravity points almost toward the vertex.',
+ q:'What fills the velocity plane?',o:['Smooth closed curves','Global chaos'],a:0,
+ w:'With radial gravity the squared angular momentum and the energy would both be conserved: integrable. A narrow wedge is almost that, so nearly all orbits lie on smooth closed curves. Part 4 derives their shape.'},
+{p:2,t:'Exercise 3: does B* exist at 60°?',th:60,ic:'fix',rand:1,
+ x:'Earlier, at 40.4°, a large region B* stayed free of chaos. Use the presets or the Lab slider to try other angles afterwards.',
+ q:'Is there any stable region at 60°?',o:['Yes, like at 40.4°','No: the whole plane is unstable'],a:1,
+ w:'For θ > 45° the whole velocity plane is unstable. B* exists only below 45°.'},
+{p:2,t:'Exercise 10: stable or unstable fixed point?',th:50,ic:[0.01,0.377],traj:1,slider:1,
+ x:'A start very near the fixed point at 50°. Use the θ slider: each move restarts next to the new fixed point. Compare angles below 45°, exactly 45°, and above.',
+ q:'What does the orbit do at 50°?',o:['Stays close to P0 forever','Moves away: P0 is unstable'],a:1,
+ w:'Above 45° P0 is hyperbolic (unstable); below it is elliptic (stable); at 45° it is the borderline parabolic case. Part 4 explains why with the Jacobian.'},
+{p:2,t:'Exercise 14: ergodic motion',th:60,ic:[0.2,0.5],jump:150000,
+ x:'One orbit at 60°, run for 150000 bounces.',
+ q:'After a very long run, what will the velocity plane look like?',o:['Filled almost everywhere','Only a few curves'],a:0,
+ w:'The motion is ergodic: a typical orbit comes close to every allowed point. This happens for the whole range 45° < θ < 90°.'},
+{p:2,t:'Exercise 15: ergodic components',th:40.4,ic:'fix',vray:[10,0.99],
+ x:'Ten starts on the x = 0 axis from P0 up to the upper boundary, one color each.',
+ q:'Do orbits started near P0 and near the top ever mix?',o:['No: invariant curves keep them apart','Yes, always'],a:0,
+ w:'Invariant curves (tori) cut the plane into non-communicating segments. The segment touching the A–B line is the globally chaotic component; those between tori are local chaos or regular.'},
+{p:2,t:'Exercises 16 and 17: chaos versus rotation number',rotn:3,ic:'fix',glob:1,ray:[8,0.3],
+ x:'Here n = 3 with ^G and a row of orbits. In the Lab, use R with n = 2.2, 3.5, 4, 6, 10 and compare how far the global chaos reaches and how many island chains appear near P0. Integer n = 2, 3, 4 behave specially.'},
+{p:2,t:'Exercise 18: self-similarity',th:40.4,F:[1,2],zoom:[0.49,0.555,0.178,0.216],noann:1,nb:8,nbd:0.004,
+ x:'Zoomed into the right A(1)B(2) island with orbits started at increasing offsets from its centre.',
+ q:'What do you find inside the island?',o:['A smooth featureless blob','Smaller island chains with chaotic layers: the same pattern again'],a:1,
+ w:'Every stable periodic point is surrounded by stable and unstable periodic points with the same geometry as around P0, repeating at ever smaller scales: self-similar (fractal) structure. Press Reset zoom in the Lab to return.'},
+{p:2,t:'Exercise 19: cloud at 1°',th:1,ic:[0.3,0.4],cloud:1,
+ x:'A cloud of 1000 points in a tiny box at θ = 1°, where the system is nearly integrable.',
+ q:'What does the cloud do?',o:['Keeps a compact shape, only sheared','Spreads over the plane as spaghetti'],a:0,
+ w:'In regular regions the cloud keeps roughly the same size; in chaotic regions it stretches into a strand.'},
+{p:2,t:'Exercise 19: cloud at 60°',th:60,ic:[0.3,0.4],cloud:1,
+ x:'The same box at θ = 60°, which is completely ergodic.',
+ q:'What does the cloud do now?',o:['Keeps a compact shape','Stretches into spaghetti that spreads over the plane'],a:1,
+ w:'Positive Lyapunov exponent: stretching in one direction; area conservation squeezes it in the other. This is mixing.'},
+{p:3,t:'Exercise 1: the map equations',th:40.4,ic:'fix',
+ x:'With t = tan θ, s = sin θ, e = (1 − t²)/(1 + t²)², y = √z. A-motion: z₁ = z₀ and t·x₁ = t·x₀ − 2y₀. B-motion: z₁ = −z₀ + 2e(y₀ − t·x₀)² + 2s² and y₁ + t·x₁ = −t·x₀ + y₀. Hint for A: flight time is 2y/(g sin θ), gravity along the floor is −g cos θ, and g cancels. Test both against the simulator.',
+ ver:[['Test A and B rules on random starts','maps']]},
+{p:3,t:'Exercise 2: the A–B boundary',th:40.4,ic:'fix',abc:1,
+ x:'A ball that next lands exactly in the vertex has all its energy kinetic: x₁² + z₁ = 1. Insert the A-motion rule: (x₀ − 2√z₀/tan θ)² + z₀ = 1. Take the branch with x₁ < 0 (moving toward the vertex): x₀ = 2√z₀/tan θ − √(1 − z₀). The factor 1/tan θ is needed; it equals 1 only at 45°. The pink curve is this formula.',
+ ver:[['Check points of the curve land on the parabola','ab']]},
+{p:3,t:'Exercise 9: the fixed point',th:40.4,ic:'fix',
+ x:'Set (x₁, z₁) = (x₀, z₀) in the B-rule with x₀ = 0: z = −z + 2e·z + 2s², so z₀ = s²/(1 − e) = 1/(1 + 2cos²θ). Test it with N: the button below places the start there and shows the image.',
+ ver:[['Check the formula at this angle','fp']]},
+{p:3,t:'Exercises 10 and 11: stability from the Jacobian',th:50,ic:[0.01,0.377],slider:1,
+ x:'Near P0, δ₁ = J·δ₀ with J the Jacobian of the map. The map preserves area, so det J = 1 and the eigenvalues satisfy λ² − (tr J)λ + 1 = 0. |tr J| < 2 gives complex eigenvalues on the unit circle (elliptic, stable, rotation number n = 2π/ω with cos ω = tr/2). |tr J| > 2 gives a real expanding eigenvalue (hyperbolic, unstable). |tr J| = 2 is parabolic.',
+ q:'For which angles do you expect |tr J| < 2?',o:['θ < 45° only','θ > 45° only','All angles'],a:0,
+ w:'Confirmed by the numbers below. Move the θ slider and press the button at 40.4°, 45° and 60°.',
+ ver:[['Compute J at this angle','jac']]},
+{p:3,t:'Exercise 5: the unfolded wedge',th:45,ic:[0.3,0.5],traj:1,unf:1,
+ x:'A vertical wall just reflects the path, so the wedge is equivalent to a symmetric wedge with both walls tilted by θ. The faint mirror image is that unfolded picture.',
+ q:'In the unfolded 45° wedge, using axes along each wall, gravity acts as…',o:['g/√2 on each of two independent falling bodies','g on one body','Nothing'],a:0,
+ w:'Each wall-perpendicular coordinate sees acceleration g/√2 and conserves its own energy, so the motion is exactly solvable.'},
+{p:3,t:'Exercise 5: periodic points at 45°',th:45,ic:[0.3,0.2],traj:1,
+ x:'The two decoupled motions have periods T₁ and T₂. If T₁/T₂ is a ratio of integers the whole motion repeats exactly and the velocity plane shows a finite set of points on the two lines z = a and z = 1 − a.',
+ q:'The start (0.3, 0.2) is at 45°. What do you expect?',o:['An exactly repeating orbit of a few points','Chaos'],a:0,
+ w:'It repeats, and so does every start with z₀ = 0.2: the period ratio depends only on how the energy splits between the two bodies (z), not on x. The second button moves z₀ by 0.001, which destroys the rational ratio, so the orbit no longer closes and its points fill a line.',
+ ver:[['Is this start periodic?','per'],['Nudge z₀ by 0.001 and test','perp']]},
+{p:3,t:'Exercise 8: invariant curves for small θ',th:1,ic:[0.3,0.3],rand:1,thy:1,
+ x:'For small θ gravity is nearly radial, so the squared angular momentum L² = r²z (r: distance of the bounce from the vertex) is conserved, along with the energy x² + z + h = 1. With r ≈ h ≈ 1 − x² − z: z(1 − x² − z)² = const. The blue dashed curves are this prediction; the orbits at θ = 1° follow them.',
+ ver:[['Measure the invariant along the tracked orbit','inv']]},
+{p:3,t:'Exercise 13: tori crossing the A–B curve',th:30,ic:[-0.038,0.034],abc:1,trk:1,ics:[[-0.481,0.61]],
+ x:'At most angles the A–B curve destroys invariant curves. At θ = 180°/integer (30° = 180°/6, 45° = 180°/4) the system is equivalent to a plane filled with wedges having transparent walls, and smooth invariant curves can cross it. Both orbits shown are regular and contain both A- and B-type bounces.',
+ q:'Can a smooth invariant curve cross the A–B curve?',o:['Only at the special angles 180°/integer','Never','Always'],a:0,
+ w:'Exactly. Try 31° or 33° in the Lab: the curves break up and chaos appears.'},
+{p:3,t:'Exercise 20: left-right symmetry',th:40.4,ic:'fix',rand:1,
+ x:'The map M satisfies M⁻¹ = S∘M∘S with S: x → −x (a time-reversal symmetry), so the picture is mirror-symmetric even though one bounce does not look it. Check it on random starts.',
+ ver:[['Test S∘M∘S∘M = identity','sym']]},
+{p:3,t:'Exercise 21: power laws of the Lyapunov exponent',th:60,ic:'fix',
+ x:'L is like an order parameter: it vanishes at the integrable angles 45° and 90° as a power of the distance δθ from them. The buttons compute L (one orbit, 6000 bounces) at several angles and fit the slope of log L against log δθ.',
+ ver:[['L near 45° (θ = 45° + δθ)','s45'],['L near 90° (θ = 90° − δθ)','s90']]},
+{p:4,t:'Your turn: free exploration',th:40.4,ic:'fix',lab:1,
+ x:'The Lab is open. Try: R with n = 5; F with A(1)B(1), A(2)B(1), A(0)B(3) at several angles (exercise 12: existence and stability); zoom on an island boundary (exercise 18); ^G at 45°; I with p, q from 1 to 3; the A–B and theory overlays; Run to total # with ^L.'}];
 let cur=0,seen=new Set();
 function syncPause(){$('pause').textContent=running?'Pause':'Resume';}
-function apply(s){$('auto').checked=false;$('pl').value=s.part??-1;changeTheta(s.th);
- $('traj').checked=!!s.traj;$('lyap').checked=true;$('cloud').checked=false;cloud=null;$('ann').checked=true;
- const ic=s.ic==='fix'?[0,fixedZ()]:s.ic;drawPlane();reset(false);setIC(ic[0],ic[1],true);badgeOn=!s.rand;if(s.traj)resetTraj();
- if(s.lab)$('lab').open=true;}
+function apply(s){$('err').textContent='';out('');$('lcv').hidden=true;$('auto').checked=false;$('pl').value=s.part??-1;
+ Z=s.zoom?{x0:s.zoom[0],x1:s.zoom[1],z0:s.zoom[2],z1:s.zoom[3]}:{x0:-1,x1:1,z0:0,z1:1};changeTheta(s.rotn?thetaFromN(s.rotn):s.th);
+ $('traj').checked=!!s.traj;$('lyap').checked=true;$('cloud').checked=!!s.cloud;cloud=null;$('ann').checked=!s.noann;$('unf').checked=!!s.unf;$('glob').checked=!!s.glob;gl=null;
+ $('abc').checked=!!s.abc;$('thy').checked=!!s.thy;jumpTo=0;$('lsl').hidden=!s.slider;
+ let ic=!s.ic||s.ic==='fix'?[0,fixedZ()]:s.ic;drawPlane();reset(false);setIC(ic[0],ic[1],true);
+ if(s.F){const q=doF();if(q)setIC(q[0],q[1],false);}
+ if(s.I){const r=doI();if(r)setIC(r[0],r[1],false);}
+ if(s.cloud)makeCloud();badgeOn=!(s.rand||s.ray||s.vray);if(s.traj)resetTraj();if(s.lab)$('lab').open=true;
+ $('lv').innerHTML='';(s.ver||[]).forEach(([l,f])=>{const b=document.createElement('button');b.className='g';b.textContent=l;b.onclick=()=>VER[f]();$('lv').appendChild(b);});}
+function runAfter(s){if(s.glob)startG();if(s.jump)jumpTo=cnt+s.jump;if(s.rand)randomOrbits(12,1500);
+ if(s.ray)for(let i=1;i<=s.ray[0];i++)tracePlane(s.ray[1]*i/s.ray[0],fixedZ(),2500,nextColor());
+ if(s.vray)for(let i=0;i<s.vray[0];i++){const z0=fixedZ();tracePlane(0,z0+(s.vray[1]-z0)*i/(s.vray[0]-1),2500,nextColor());}
+ if(s.ics)s.ics.forEach(q=>tracePlane(q[0],q[1],3000,nextColor()));
+ if(s.traj||s.trk){tracePlane(orb.x,orb.z,s.tr||1500,color);if(s.nb)for(let i=1;i<=s.nb;i++)tracePlane(orb.x+(s.nbd||0.012)*i,orb.z,2500,nextColor());}}
 function go(i){cur=Math.max(0,Math.min(LS.length-1,i));const s=LS[cur];seen.add(cur);
- $('dots').innerHTML='';LS.forEach((l,k)=>{const b=document.createElement('button');b.textContent=k+1;b.title=l.t;b.setAttribute('aria-label','Step '+(k+1)+': '+l.t);
-  b.className=k===cur?'on':seen.has(k)?'done':'';b.onclick=()=>go(k);$('dots').appendChild(b);});
- $('lcount').textContent='Step '+(cur+1)+' of '+LS.length;$('lt').textContent=s.t;$('ltxt').textContent=s.x;
+ $('tabs').innerHTML='';PN.forEach((n,k)=>{const b=document.createElement('button');b.textContent=n;b.title=PT[k];b.className=k===s.p?'on':'';b.onclick=()=>go(LS.findIndex(l=>l.p===k));$('tabs').appendChild(b);});
+ const idx=LS.map((l,k)=>k).filter(k=>LS[k].p===s.p);$('dots').innerHTML='';
+ idx.forEach((k,j)=>{const b=document.createElement('button');b.textContent=j+1;b.title=LS[k].t;b.setAttribute('aria-label','Step '+(j+1)+': '+LS[k].t);b.className=k===cur?'on':seen.has(k)?'done':'';b.onclick=()=>go(k);$('dots').appendChild(b);});
+ $('lcount').textContent=PT[s.p]+' · step '+(idx.indexOf(cur)+1)+' of '+idx.length;$('lt').textContent=s.t;$('ltxt').textContent=s.x;
  $('lfb').textContent='';$('lq').textContent=s.q?'Predict: '+s.q:'';$('lo').innerHTML='';
  apply(s);$('lprev').disabled=cur===0;$('lnext').disabled=cur===LS.length-1;
  if(s.q){running=false;$('lfb').textContent='Make a prediction to start the simulation.';
   s.o.forEach((o,k)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>answer(k);$('lo').appendChild(b);});}
- else running=true;syncPause();}
+ else{running=true;runAfter(s);}syncPause();}
 function answer(k){const s=LS[cur];[...$('lo').children].forEach((b,j)=>{b.disabled=true;if(j===s.a)b.className='right';else if(j===k)b.className='wrong';});
- $('lfb').innerHTML=(k===s.a?'<b>Correct.</b> ':'<b>Not quite.</b> ')+s.w;running=true;syncPause();if(s.rand)randomOrbits(12,1500);else if(s.traj)tracePlane(orb.x,orb.z,1500,color);}
+ $('lfb').innerHTML=(k===s.a?'<b>Correct.</b> ':'<b>Not quite.</b> ')+s.w;running=true;syncPause();runAfter(s);}
+$('lth').oninput=e=>{changeTheta(e.target.value);const z0=fixedZ();setIC(0.02,z0,true);if($('traj').checked)resetTraj();tracePlane(0.02,z0,1500,color);};
 $('lprev').onclick=()=>go(cur-1);$('lnext').onclick=()=>go(cur+1);$('lrep').onclick=()=>go(cur);
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
 [[25.913646,'25.91°','resonance'],[30,'30°','islands and chaos'],[34.264649,'34.26°','resonance'],[40.4,'40.4°','mixed'],[45,'45°','integrable'],[60,'60°','global chaos']].forEach(([v,l,t])=>{
