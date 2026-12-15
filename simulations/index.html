@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (error) {}
+    })();
+  </script>
+  <title>Simulations — Ferguson Lab</title>
+  <meta name="description" content="Interactive simulations from the Ferguson Lab: transcriptional bursting, 3D orbital tracking, 3DOT-FCCS gene-spot counting, and gravitational wedge billiards.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html" aria-label="Ferguson Lab home">
+        <img class="brand-mark" src="../assets/favicon.svg" alt="" width="34" height="34">
+        <span>Ferguson Lab</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../research/index.html">Research</a></li>
+          <li><a href="index.html" aria-current="page">Simulations</a></li>
+          <li><a href="../people/index.html">People</a></li>
+          <li><a href="../publications/index.html">Publications</a></li>
+          <li><a href="../contact/index.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap">
+        <p class="eyebrow">Simulation gallery</p>
+        <h1>Interactive simulations</h1>
+        <p class="lede">Five demos; each is a <strong>didactic model</strong> built to make a mechanism visible. Start with the ones marked Introductory. Every page explains what the demo shows, how to use the controls, the assumptions behind it, and what it does not model.</p>
+      </div>
+    </header>
+
+    <section class="section" aria-labelledby="gallery-title">
+      <div class="wrap">
+        <h2 id="gallery-title" class="visually-hidden">Browse simulations</h2>
+
+        <div class="filter-row" role="group" aria-label="Filter simulations by topic or level">
+          <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter-btn" type="button" data-filter="gene-expression" aria-pressed="false">Gene expression</button>
+          <button class="filter-btn" type="button" data-filter="single-particle-tracking" aria-pressed="false">Single-particle tracking</button>
+          <button class="filter-btn" type="button" data-filter="dynamical-systems" aria-pressed="false">Dynamical systems</button>
+          <button class="filter-btn" type="button" data-filter="advanced" aria-pressed="false">Advanced</button>
+        </div>
+        <p class="filter-status" id="filter-status" role="status" aria-live="polite">5 simulations shown.</p>
+
+        <div class="card-grid" id="gallery-grid">
+          <article class="card sim-card" data-topics="gene-expression" data-level="introductory">
+            <ul class="badges" aria-label="Topic and level">
+              <li class="badge">Gene expression</li>
+              <li class="badge badge-level">Introductory</li>
+            </ul>
+            <div class="card-thumb"><img src="../assets/img/transcriptional-bursting-confocal.jpg" alt="Screenshot of the transcriptional bursting confocal simulation showing the cell, confocal movie, and controls" width="1120" height="630" loading="lazy"></div>
+            <h3><a class="card-title-link" href="transcriptional-bursting-confocal/index.html">Transcriptional Bursting — Simulated Confocal</a></h3>
+            <p>Watch a single gene switch on and off while a simulated confocal microscope records the RNA. MS2-GFP and PP7-mCherry mark nascent transcripts at the transcription site and in the cytoplasm.</p>
+            <p class="card-actions"><a class="button button-small" href="transcriptional-bursting-confocal/index.html">Open simulation <span aria-hidden="true">→</span></a></p>
+          </article>
+
+          <article class="card sim-card" data-topics="single-particle-tracking" data-level="intermediate">
+            <ul class="badges" aria-label="Topic and level">
+              <li class="badge">Single-particle tracking</li>
+              <li class="badge badge-level">Intermediate</li>
+            </ul>
+            <div class="card-thumb"><img src="../assets/img/orbital-track-3d.jpg" alt="Screenshot of the ORBITAL·TRACK 3D particle tracking simulator" width="1120" height="630" loading="lazy"></div>
+            <h3><a class="card-title-link" href="orbital-track-3d/index.html">ORBITAL·TRACK: 3D Particle Tracking</a></h3>
+            <p>Steer a laser orbit around a diffusing fluorescent particle and watch a feedback tracker lock on — or lose lock when the emitter blinks or bleaches.</p>
+            <p class="card-actions"><a class="button button-small" href="orbital-track-3d/index.html">Open simulation <span aria-hidden="true">→</span></a></p>
+          </article>
+
+          <article class="card sim-card" data-topics="gene-expression single-particle-tracking" data-level="intermediate">
+            <ul class="badges" aria-label="Topic and level">
+              <li class="badge">Gene expression</li>
+              <li class="badge badge-level">Intermediate</li>
+              <li class="badge badge-desktop">Best on desktop</li>
+            </ul>
+            <div class="card-thumb"><img src="../assets/img/orbital-track-fccs.jpg" alt="Screenshot of the 3DOT-FCCS gene spot simulator with NIR and green channels" width="1120" height="630" loading="lazy"></div>
+            <h3><a class="card-title-link" href="orbital-track-fccs/index.html">ORBITAL·TRACK: 3DOT-FCCS Gene Spot</a></h3>
+            <p>One diffraction-limited gene spot, two colors: NIR counts bound transcription factors while green counts MS2/MCP-GFP-labeled nascent RNA, and FCCS reveals the transcription delay.</p>
+            <p class="card-actions"><a class="button button-small" href="orbital-track-fccs/index.html">Open simulation <span aria-hidden="true">→</span></a></p>
+          </article>
+
+          <article class="card sim-card" data-topics="dynamical-systems" data-level="introductory">
+            <ul class="badges" aria-label="Topic and level">
+              <li class="badge">Dynamical systems</li>
+              <li class="badge badge-level">Introductory</li>
+            </ul>
+            <div class="card-thumb"><img src="../assets/img/wedge-gravitational-billiard.jpg" alt="Screenshot of the wedge gravitational billiard showing a trajectory and Poincaré section" width="1120" height="630" loading="lazy"></div>
+            <h3><a class="card-title-link" href="wedge-gravitational-billiard/index.html">Wedge Gravitational Billiard</a></h3>
+            <p>A particle falls under gravity and bounces elastically inside a wedge. Launch orbits and watch regular and chaotic trajectories build up in the Poincaré section.</p>
+            <p class="card-actions"><a class="button button-small" href="wedge-gravitational-billiard/index.html">Open simulation <span aria-hidden="true">→</span></a></p>
+          </article>
+
+          <article class="card sim-card" data-topics="dynamical-systems" data-level="advanced">
+            <ul class="badges" aria-label="Topic and level">
+              <li class="badge">Dynamical systems</li>
+              <li class="badge badge-level">Advanced</li>
+            </ul>
+            <div class="card-thumb"><img src="../assets/img/chaos-wedge-billiard.jpg" alt="Screenshot of the Chaos in the Wedge Billiard tutorial" width="1120" height="630" loading="lazy"></div>
+            <h3><a class="card-title-link" href="chaos-wedge-billiard/index.html">Chaos in the Wedge Billiard</a></h3>
+            <p>A guided tour of chaos in the gravitational wedge billiard: invariant curves, island chains, fixed points, global chaos, and a running Lyapunov exponent, with a free lab for exploration.</p>
+            <p class="card-actions"><a class="button button-small" href="chaos-wedge-billiard/index.html">Open simulation <span aria-hidden="true">→</span></a></p>
+          </article>
+        </div>
+
+        <div class="callout" style="margin-top:2rem;">
+          <p><strong>How these demos are made and checked.</strong> The simulations are standalone HTML/JavaScript pages that run entirely in your browser; nothing is sent to a server. Each is credited on its page. Some older demos from the lab's μLecture series are being refreshed and are not linked here until they pass the same checks.</p>
+          <p>Found a problem or have a question about a model? Email <a href="mailto:mattferguson@boisestate.edu?subject=Simulation%20gallery%20feedback">mattferguson@boisestate.edu</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p><strong>Ferguson Lab</strong><br>
+          Boise State University · Department of Physics<br>
+          1910 University Drive, Boise, ID 83725-1570</p>
+          <p><a href="mailto:mattferguson@boisestate.edu">mattferguson@boisestate.edu</a></p>
+        </div>
+        <div>
+          <ul class="footer-links">
+            <li><a href="../research/index.html">Research</a></li>
+            <li><a href="index.html">Simulations</a></li>
+            <li><a href="../people/index.html">People</a></li>
+            <li><a href="../publications/index.html">Publications</a></li>
+            <li><a href="../contact/index.html">Contact</a></li>
+            <li><a href="https://www.boisestate.edu/physics/">Boise State Physics</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-meta">© Ferguson Lab · Last updated December 15, 2026 · Simulation demos are didactic models, not calibrated predictions.</p>
+    </div>
+  </footer>
+  <script src="../assets/js/site.js"></script>
+</body>
+</html>

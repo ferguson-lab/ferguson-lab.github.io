@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chaos in the Wedge Billiard — Ferguson Lab Simulations</title>
+  <meta name="description" content="Guided interactive tutorial on chaos in the gravitational wedge billiard: Poincaré sections, invariant curves, fixed points, Lyapunov exponent, and a free lab.">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../index.html" aria-label="Ferguson Lab home">
+        <img class="brand-mark" src="../../assets/favicon.svg" alt="" width="34" height="34">
+        <span>Ferguson Lab</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../research/index.html">Research</a></li>
+          <li><a href="../index.html">Simulations</a></li>
+          <li><a href="../../people/index.html">People</a></li>
+          <li><a href="../../publications/index.html">Publications</a></li>
+          <li><a href="../../contact/index.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="../../index.html">Home</a></li>
+            <li><a href="../index.html">Simulations</a></li>
+            <li aria-current="page">Chaos in the Wedge Billiard</li>
+          </ol>
+        </nav>
+        <ul class="badges" aria-label="Topic and level">
+          <li class="badge">Dynamical systems</li>
+          <li class="badge badge-level">Advanced</li>
+        </ul>
+        <h1>Chaos in the Wedge Billiard</h1>
+        <p class="lede">A guided tour of chaos: invariant curves, island chains, fixed points, and a running Lyapunov exponent.</p>
+      </div>
+    </header>
+
+    <div class="wrap" style="padding-top:1.4rem;">
+      <div class="sim-embed">
+        <div class="sim-embed-head">
+          <strong>Live simulation — runs in your browser</strong>
+          <a href="../../Chaos%20in%20the%20Wedge%20Billiard.html" target="_blank" rel="noopener">Open full screen in a new tab <span aria-hidden="true">↗</span></a>
+        </div>
+        <iframe class="sim-frame sim-frame-tall" src="../../Chaos%20in%20the%20Wedge%20Billiard.html" title="Chaos in the wedge billiard tutorial with tabs, Poincaré plots, and free-lab controls" loading="eager"></iframe>
+      </div>
+      <p class="filter-status" style="margin:0 0 1.6rem;">If the panel above does not respond, <a href="../../Chaos%20in%20the%20Wedge%20Billiard.html">open the simulation directly</a>. The demo is a single self-contained HTML file.</p>
+
+      <div class="detail-grid">
+        <div>
+          <h2 id="shows">What this shows</h2>
+          <p>A gravitational wedge billiard with a vertical wall and a floor tilted by angle θ. After each floor collision, the velocity plane plots (V<sub>r</sub>, V<sub>n</sub>²). The five-part tutorial explains the map, simulator tools, explorations, derivations, and a free lab.</p>
+          <p>Explore θ = 25.91°, 30°, 34.26°, 40.4°, 45°, and 60°; find the fixed point and its preimages; fill the globally chaotic component; and watch the running Lyapunov exponent grow.</p>
+
+          <h2 id="controls">Controls</h2>
+          <ul>
+            <li>Step through the tabs <strong>1 · The system</strong> → <strong>2 · Simulator tools</strong> → <strong>3 · Explorations</strong> → <strong>4 · Derivations</strong> → <strong>5 · Free lab</strong>, or jump straight to <strong>5 · Free lab</strong>. The <strong>Back</strong> / <strong>Next</strong> buttons and the <kbd>←</kbd> / <kbd>→</kbd> arrow keys move between tutorial pages.</li>
+            <li>In the free lab, use the θ presets (including <strong>30°</strong> and <strong>40.4°</strong>) or the θ slider; adjust speed and iteration sliders.</li>
+            <li>Try <strong>Find fixed point (F)</strong> then <strong>Start there (I)</strong>; press <strong>Random orbits</strong> and <strong>Start over (S)</strong>.</li>
+            <li>Use the zoom/pan and overlay options to inspect invariant curves, island chains, preimages A–B, small-θ theory curves, and the running Lyapunov estimate.</li>
+          </ul>
+
+          <h2 id="model">Model and assumptions</h2>
+          <ul>
+            <li><strong>System:</strong> a 2D point particle in a wedge with a vertical wall and a tilted floor, elastic collisions, fixed 2E/m = 2g = 1.</li>
+            <li><strong>Map:</strong> velocity plane (V<sub>r</sub>, V<sub>n</sub>²) sampled after each floor collision; the global x → −x symmetry is used to generate preimages of the fixed point.</li>
+            <li><strong>Tutorial content:</strong> invariant curves, island chains, fixed points and preimages, global-chaos fill, unfolded symmetric wedge, small-θ theory curves, and a running finite-time Lyapunov exponent.</li>
+            <li><strong>Numerics:</strong> finite orbit clouds and finite-time Lyapunov estimates; curves are computed samples, not proofs.</li>
+          </ul>
+
+          <h2 id="limitations">Limitations and what is not modeled</h2>
+          <div class="limits">
+            <ul>
+            <li><strong>Didactic, not research-grade:</strong> numerical curves, clouds, and Lyapunov estimates are finite samples meant to build intuition, not proofs or precision measurements.</li>
+            <li><strong>Idealized physics:</strong> 2D point particle, elastic collisions, no friction or rotation; fixed 2E/m = 2g = 1.</li>
+            <li><strong>Symmetry reduction:</strong> preimages rely on the exact global x → −x symmetry of this idealized wedge.</li>
+            <li><strong>Finite-time estimates:</strong> the running Lyapunov exponent converges slowly and fluctuates; short runs can mislead.</li>
+            <li><strong>Dense interface:</strong> many controls are small on phones; a desktop or tablet is recommended for the free lab.</li>
+          </ul>
+          </div>
+
+          <h2 id="related">Related simulations</h2>
+          <div class="related-grid">
+            <a class="card" href="../wedge-gravitational-billiard/index.html" style="text-decoration:none;color:inherit;"><p class="eyebrow" style="margin:0;">Simulation</p><h3 style="margin:0;">Wedge Gravitational Billiard</h3><p style="margin:0;color:var(--accent);font-weight:600;">Open <span aria-hidden="true">→</span></p></a>
+            <a class="card" href="../orbital-track-3d/index.html" style="text-decoration:none;color:inherit;"><p class="eyebrow" style="margin:0;">Simulation</p><h3 style="margin:0;">ORBITAL·TRACK: 3D Particle Tracking</h3><p style="margin:0;color:var(--accent);font-weight:600;">Open <span aria-hidden="true">→</span></p></a>
+          </div>
+
+          <p class="back-link"><a class="button button-small" href="../index.html"><span aria-hidden="true">←</span> Back to all simulations</a></p>
+        </div>
+
+        <aside aria-label="Simulation details">
+          <div class="side-panel">
+            <h2>At a glance</h2>
+            <ul class="meta-list">
+              <li><strong>Topic</strong> Dynamical systems</li>
+              <li><strong>Level</strong> Advanced</li>
+              <li><strong>Best on</strong> Desktop or tablet; dense on phones</li>
+              <li><strong>Runs</strong> Entirely in your browser, offline</li>
+              <li><strong>External deps</strong> None</li>
+            </ul>
+          </div>
+
+          <div class="side-panel">
+            <h2>Attribution and source</h2>
+            <p><strong>Credit:</strong> Generated with Claude Sonnet 5.5.</p>
+            <p><strong>Source file:</strong> <a href="../../Chaos%20in%20the%20Wedge%20Billiard.html">Chaos in the Wedge Billiard.html</a> (in the lab website repository).</p>
+            <p><strong>Model notes:</strong> Inside the five-part tutorial (tabs 1–5) and its derivations.</p>
+            <p><strong>License:</strong> © Ferguson Lab. License wording for the simulation code is pending lab confirmation; the source file is public in the lab repository.</p>
+          </div>
+
+          <div class="side-panel">
+            <h2>Report a problem</h2>
+            <p>Found a bug or have a question about the model? Email <a href="mailto:mattferguson@boisestate.edu?subject=Simulation%20feedback%3A%20Chaos%20in%20the%20Wedge%20Billiard">mattferguson@boisestate.edu</a> and mention the simulation name.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p><strong>Ferguson Lab</strong><br>
+          Boise State University · Department of Physics<br>
+          1910 University Drive, Boise, ID 83725-1570</p>
+          <p><a href="mailto:mattferguson@boisestate.edu">mattferguson@boisestate.edu</a></p>
+        </div>
+        <div>
+          <ul class="footer-links">
+            <li><a href="../../research/index.html">Research</a></li>
+            <li><a href="../index.html">Simulations</a></li>
+            <li><a href="../../people/index.html">People</a></li>
+            <li><a href="../../publications/index.html">Publications</a></li>
+            <li><a href="../../contact/index.html">Contact</a></li>
+            <li><a href="https://www.boisestate.edu/physics/">Boise State Physics</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-meta">© Ferguson Lab · Last updated December 15, 2026 · Simulation demos are didactic models, not calibrated predictions.</p>
+    </div>
+  </footer>
+</body>
+</html>

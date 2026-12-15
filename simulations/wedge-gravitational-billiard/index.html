@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wedge Gravitational Billiard — Ferguson Lab Simulations</title>
+  <meta name="description" content="Interactive gravitational wedge billiard: real-space trajectories and a Poincaré section showing regular and chaotic motion.">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../index.html" aria-label="Ferguson Lab home">
+        <img class="brand-mark" src="../../assets/favicon.svg" alt="" width="34" height="34">
+        <span>Ferguson Lab</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../research/index.html">Research</a></li>
+          <li><a href="../index.html">Simulations</a></li>
+          <li><a href="../../people/index.html">People</a></li>
+          <li><a href="../../publications/index.html">Publications</a></li>
+          <li><a href="../../contact/index.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="../../index.html">Home</a></li>
+            <li><a href="../index.html">Simulations</a></li>
+            <li aria-current="page">Wedge Gravitational Billiard</li>
+          </ol>
+        </nav>
+        <ul class="badges" aria-label="Topic and level">
+          <li class="badge">Dynamical systems</li>
+          <li class="badge badge-level">Introductory</li>
+        </ul>
+        <h1>Wedge Gravitational Billiard</h1>
+        <p class="lede">Drop a particle into a wedge and watch regular and chaotic orbits appear in the Poincaré section.</p>
+      </div>
+    </header>
+
+    <div class="wrap" style="padding-top:1.4rem;">
+      <div class="sim-embed">
+        <div class="sim-embed-head">
+          <strong>Live simulation — runs in your browser</strong>
+          <a href="../../Wedge%20Gravitational%20Billiard.html" target="_blank" rel="noopener">Open full screen in a new tab <span aria-hidden="true">↗</span></a>
+        </div>
+        <iframe class="sim-frame sim-frame-short" src="../../Wedge%20Gravitational%20Billiard.html" title="Wedge gravitational billiard: trajectory canvas, Poincaré section, and controls" loading="eager"></iframe>
+      </div>
+      <p class="filter-status" style="margin:0 0 1.6rem;">If the panel above does not respond, <a href="../../Wedge%20Gravitational%20Billiard.html">open the simulation directly</a>. The demo is a single self-contained HTML file.</p>
+
+      <div class="detail-grid">
+        <div>
+          <h2 id="shows">What this shows</h2>
+          <p>A point particle falls under gravity inside a wedge formed by two walls meeting at a vertex and bounces elastically. The left panel shows the real-space trajectory; the right panel accumulates the Poincaré section (position along the wall versus tangential velocity).</p>
+          <p>At a 30° wedge half-angle the motion is mixed; at 45° it is integrable. Click the trajectory to place a start point or launch from the sliders, and run random orbits to see the phase-space structure build up.</p>
+
+          <h2 id="controls">Controls</h2>
+          <ul>
+            <li>Press <strong>Launch from sliders</strong> to start an orbit from the chosen initial position, tangential velocity, and launch angle; you can also <strong>click the trajectory canvas</strong> to place a start point.</li>
+            <li>Press <strong>Animate one random orbit</strong> or <strong>Random orbits (instant)</strong> to build up the Poincaré section.</li>
+            <li>Change the <strong>wedge half-angle</strong> between 30° and 45° and compare the Poincaré section; 30° is mixed, 45° is integrable.</li>
+            <li>Use <strong>Pause</strong> and <strong>Clear section</strong> to inspect a single orbit.</li>
+          </ul>
+
+          <h2 id="model">Model and assumptions</h2>
+          <ul>
+            <li><strong>System:</strong> a 2D point particle under gravity inside a wedge, with perfectly elastic collisions at the walls.</li>
+            <li><strong>Energy:</strong> fixed (g = 1, E = 1), so the dynamics are studied on a fixed-energy surface.</li>
+            <li><strong>Poincaré map:</strong> sampled at wall collisions, plotting position along the wall <em>s</em> against tangential velocity; both walls are mapped onto one plot by symmetry.</li>
+            <li><strong>Numerics:</strong> the section is a numerical scatter of iterated collisions, not an analytic map.</li>
+          </ul>
+
+          <h2 id="limitations">Limitations and what is not modeled</h2>
+          <div class="limits">
+            <ul>
+            <li><strong>Didactic, not research-grade:</strong> it is designed to show regular versus chaotic motion, not to produce publication-quality statistics.</li>
+            <li><strong>Idealized physics:</strong> no friction, rotation, or finite-size effects; energy is fixed at g = 1, E = 1.</li>
+            <li><strong>Reduced symmetry:</strong> both walls are folded into one plot, which hides which wall was hit.</li>
+            <li><strong>Finite sampling:</strong> the Poincaré section is a numerical scatter with finite orbit counts; click-to-start uses the angle set by the slider.</li>
+          </ul>
+          </div>
+
+          <h2 id="related">Related simulations</h2>
+          <div class="related-grid">
+            <a class="card" href="../chaos-wedge-billiard/index.html" style="text-decoration:none;color:inherit;"><p class="eyebrow" style="margin:0;">Simulation</p><h3 style="margin:0;">Chaos in the Wedge Billiard</h3><p style="margin:0;color:var(--accent);font-weight:600;">Open <span aria-hidden="true">→</span></p></a>
+            <a class="card" href="../transcriptional-bursting-confocal/index.html" style="text-decoration:none;color:inherit;"><p class="eyebrow" style="margin:0;">Simulation</p><h3 style="margin:0;">Transcriptional Bursting — Simulated Confocal</h3><p style="margin:0;color:var(--accent);font-weight:600;">Open <span aria-hidden="true">→</span></p></a>
+          </div>
+
+          <p class="back-link"><a class="button button-small" href="../index.html"><span aria-hidden="true">←</span> Back to all simulations</a></p>
+        </div>
+
+        <aside aria-label="Simulation details">
+          <div class="side-panel">
+            <h2>At a glance</h2>
+            <ul class="meta-list">
+              <li><strong>Topic</strong> Dynamical systems</li>
+              <li><strong>Level</strong> Introductory</li>
+              <li><strong>Best on</strong> Desktop, tablet, and phone</li>
+              <li><strong>Runs</strong> Entirely in your browser, offline</li>
+              <li><strong>External deps</strong> None</li>
+            </ul>
+          </div>
+
+          <div class="side-panel">
+            <h2>Attribution and source</h2>
+            <p><strong>Credit:</strong> Generated with Claude Sonnet 5.5.</p>
+            <p><strong>Source file:</strong> <a href="../../Wedge%20Gravitational%20Billiard.html">Wedge Gravitational Billiard.html</a> (in the lab website repository).</p>
+            <p><strong>Model notes:</strong> Inside the simulation's on-page explanation and control labels.</p>
+            <p><strong>License:</strong> © Ferguson Lab. License wording for the simulation code is pending lab confirmation; the source file is public in the lab repository.</p>
+          </div>
+
+          <div class="side-panel">
+            <h2>Report a problem</h2>
+            <p>Found a bug or have a question about the model? Email <a href="mailto:mattferguson@boisestate.edu?subject=Simulation%20feedback%3A%20Wedge%20Gravitational%20Billiard">mattferguson@boisestate.edu</a> and mention the simulation name.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p><strong>Ferguson Lab</strong><br>
+          Boise State University · Department of Physics<br>
+          1910 University Drive, Boise, ID 83725-1570</p>
+          <p><a href="mailto:mattferguson@boisestate.edu">mattferguson@boisestate.edu</a></p>
+        </div>
+        <div>
+          <ul class="footer-links">
+            <li><a href="../../research/index.html">Research</a></li>
+            <li><a href="../index.html">Simulations</a></li>
+            <li><a href="../../people/index.html">People</a></li>
+            <li><a href="../../publications/index.html">Publications</a></li>
+            <li><a href="../../contact/index.html">Contact</a></li>
+            <li><a href="https://www.boisestate.edu/physics/">Boise State Physics</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-meta">© Ferguson Lab · Last updated December 15, 2026 · Simulation demos are didactic models, not calibrated predictions.</p>
+    </div>
+  </footer>
+</body>
+</html>

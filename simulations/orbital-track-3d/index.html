@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ORBITAL·TRACK: 3D Particle Tracking — Ferguson Lab Simulations</title>
+  <meta name="description" content="Interactive didactic model of Gratton-style 3D orbital tracking: feedback optics, phasor demodulation, blinking, bleaching, and flow.">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../index.html" aria-label="Ferguson Lab home">
+        <img class="brand-mark" src="../../assets/favicon.svg" alt="" width="34" height="34">
+        <span>Ferguson Lab</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../research/index.html">Research</a></li>
+          <li><a href="../index.html">Simulations</a></li>
+          <li><a href="../../people/index.html">People</a></li>
+          <li><a href="../../publications/index.html">Publications</a></li>
+          <li><a href="../../contact/index.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="../../index.html">Home</a></li>
+            <li><a href="../index.html">Simulations</a></li>
+            <li aria-current="page">3D Particle Tracking</li>
+          </ol>
+        </nav>
+        <ul class="badges" aria-label="Topic and level">
+          <li class="badge">Single-particle tracking</li>
+          <li class="badge badge-level">Intermediate</li>
+          <li class="badge badge-desktop">Best on desktop</li>
+        </ul>
+        <h1>ORBITAL·TRACK: 3D Fluorescence Particle Tracking Simulator</h1>
+        <p class="lede">Steer a laser orbit around a single fluorescent particle and watch a feedback tracker lock on.</p>
+      </div>
+    </header>
+
+    <div class="wrap" style="padding-top:1.4rem;">
+      <div class="sim-embed">
+        <div class="sim-embed-head">
+          <strong>Live simulation — runs in your browser</strong>
+          <a href="../../Qwen_html_20261117_3DOT_simulation.html" target="_blank" rel="noopener">Open full screen in a new tab <span aria-hidden="true">↗</span></a>
+        </div>
+        <iframe class="sim-frame sim-frame-tall" src="../../Qwen_html_20261117_3DOT_simulation.html" title="ORBITAL·TRACK 3D particle tracking simulator with 3D view and controls" loading="eager"></iframe>
+      </div>
+      <p class="filter-status" style="margin:0 0 1.6rem;">If the panel above does not respond, <a href="../../Qwen_html_20261117_3DOT_simulation.html">open the simulation directly</a>. The demo is a single self-contained HTML file.</p>
+
+      <div class="detail-grid">
+        <div>
+          <h2 id="shows">What this shows</h2>
+          <p>An interactive, didactic model of Gratton-style 3D orbital tracking. The laser focus sweeps a circle around a diffusing emitter; each orbit's photon stream is demodulated into a first-harmonic phasor to estimate radial position, while dual-plane ratiometric <em>z</em> feedback estimates height.</p>
+          <p>Explore blinking, brightness flicker, drift flow, photobleaching, and a soft spherical cage, and watch the tracker lock on — or coast and spiral-search when the signal drops.</p>
+
+          <h2 id="controls">Controls</h2>
+          <ul>
+            <li>Start with the <strong>Cytoplasm · EGFP</strong> preset, then try <strong>Blinking QD</strong>, <strong>Fast bead + flow</strong>, and <strong>Bleaching dye</strong>.</li>
+            <li>Press <strong>KICK</strong> to perturb the particle, <strong>RANDOM</strong> or <strong>RESET</strong> for a new specimen, and <strong>PAUSE / RESUME</strong> to freeze the action. <strong>FRESH DYE</strong> restores an unbleached emitter.</li>
+            <li>Use the <strong>diffusion</strong> slider to change how far the particle moves per step, and toggle the <strong>grid</strong> and <strong>PSF</strong> overlays to see the optics.</li>
+            <li>Drag the 3D view to orbit the camera and scroll to zoom.</li>
+            <li><strong>Keyboard</strong> (when focus is not in a form control): <kbd>Space</kbd> pause/resume, <kbd>R</kbd> reset, <kbd>K</kbd> kick, <kbd>M</kbd> sound.</li>
+          </ul>
+
+          <h2 id="model">Model and assumptions</h2>
+          <ul>
+            <li><strong>Optics:</strong> Gaussian excitation PSF, Poisson photon statistics, 64 bins per orbit, first-harmonic phasor demodulation for radial position, and dual-plane ratiometric <em>z</em> feedback to separate height from brightness changes.</li>
+            <li><strong>Motion:</strong> Brownian diffusion inside a soft spherical cage of diameter 5.2 µm, with optional drift flow.</li>
+            <li><strong>Photophysics:</strong> blinking/dark excursions, brightness flicker, and photobleaching are included so tracking failure can be explored.</li>
+            <li><strong>View:</strong> a 3D tracking view with camera orbit and zoom, plus live signals showing measured position, modulation, and lock state.</li>
+          </ul>
+
+          <h2 id="limitations">Limitations and what is not modeled</h2>
+          <div class="limits">
+            <ul>
+            <li><strong>Didactic model:</strong> it illustrates orbital-tracking feedback; it is not a full optical or electromagnetic simulation.</li>
+            <li><strong>Simple specimen:</strong> no cellular crowding, specific binding, or complex PSF aberrations; the cage is a soft spherical boundary.</li>
+            <li><strong>Brightness crosstalk:</strong> intensity-based <em>z</em> is confounded by brightness changes. The ratiometric dual-plane scheme is included specifically to illustrate that limitation.</li>
+            <li><strong>Parameters:</strong> chosen to demonstrate tracking and lock behavior, not to reproduce a particular experiment.</li>
+            <li><strong>Mobile note:</strong> the page is long and has small controls and text on phones; use a desktop or tablet for reliable interaction.</li>
+          </ul>
+          </div>
+
+          <h2 id="related">Related simulations</h2>
+          <div class="related-grid">
+            <a class="card" href="../orbital-track-fccs/index.html" style="text-decoration:none;color:inherit;"><p class="eyebrow" style="margin:0;">Simulation</p><h3 style="margin:0;">ORBITAL·TRACK: 3DOT-FCCS Gene Spot</h3><p style="margin:0;color:var(--accent);font-weight:600;">Open <span aria-hidden="true">→</span></p></a>
+            <a class="card" href="../transcriptional-bursting-confocal/index.html" style="text-decoration:none;color:inherit;"><p class="eyebrow" style="margin:0;">Simulation</p><h3 style="margin:0;">Transcriptional Bursting — Simulated Confocal</h3><p style="margin:0;color:var(--accent);font-weight:600;">Open <span aria-hidden="true">→</span></p></a>
+          </div>
+
+          <p class="back-link"><a class="button button-small" href="../index.html"><span aria-hidden="true">←</span> Back to all simulations</a></p>
+        </div>
+
+        <aside aria-label="Simulation details">
+          <div class="side-panel">
+            <h2>At a glance</h2>
+            <ul class="meta-list">
+              <li><strong>Topic</strong> Single-particle tracking</li>
+              <li><strong>Level</strong> Intermediate</li>
+              <li><strong>Best on</strong> Desktop (tiny controls on phones)</li>
+              <li><strong>Runs</strong> Entirely in your browser</li>
+              <li><strong>External deps</strong> Google Fonts (optional styling; demo works without)</li>
+            </ul>
+          </div>
+
+          <div class="side-panel">
+            <h2>Attribution and source</h2>
+            <p><strong>Credit:</strong> Generated with Qwen 4; “How orbital tracking works” panel is built into the simulation.</p>
+            <p><strong>Source file:</strong> <a href="../../Qwen_html_20261117_3DOT_simulation.html">Qwen_html_20261117_3DOT_simulation.html</a> (in the lab website repository).</p>
+            <p><strong>Model notes:</strong> Inside the simulation's “How orbital tracking works” panel.</p>
+            <p><strong>License:</strong> © Ferguson Lab. License wording for the simulation code is pending lab confirmation; the source file is public in the lab repository.</p>
+          </div>
+
+          <div class="side-panel">
+            <h2>Report a problem</h2>
+            <p>Found a bug or have a question about the model? Email <a href="mailto:mattferguson@boisestate.edu?subject=Simulation%20feedback%3A%20ORBITAL%C2%B7TRACK%3A%203D%20Particle%20Tracking">mattferguson@boisestate.edu</a> and mention the simulation name.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p><strong>Ferguson Lab</strong><br>
+          Boise State University · Department of Physics<br>
+          1910 University Drive, Boise, ID 83725-1570</p>
+          <p><a href="mailto:mattferguson@boisestate.edu">mattferguson@boisestate.edu</a></p>
+        </div>
+        <div>
+          <ul class="footer-links">
+            <li><a href="../../research/index.html">Research</a></li>
+            <li><a href="../index.html">Simulations</a></li>
+            <li><a href="../../people/index.html">People</a></li>
+            <li><a href="../../publications/index.html">Publications</a></li>
+            <li><a href="../../contact/index.html">Contact</a></li>
+            <li><a href="https://www.boisestate.edu/physics/">Boise State Physics</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-meta">© Ferguson Lab · Last updated December 15, 2026 · Simulation demos are didactic models, not calibrated predictions.</p>
+    </div>
+  </footer>
+</body>
+</html>

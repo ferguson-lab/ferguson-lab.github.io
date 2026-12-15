@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (error) {}
+    })();
+  </script>
+  <title>Research — Ferguson Lab</title>
+  <meta name="description" content="Research in the Ferguson Lab: single-molecule fluorescence microscopy, 3D orbital tracking, fluorescence cross-correlation spectroscopy, and models of gene expression.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../index.html" aria-label="Ferguson Lab home">
+        <img class="brand-mark" src="../assets/favicon.svg" alt="" width="34" height="34">
+        <span>Ferguson Lab</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="index.html" aria-current="page">Research</a></li>
+          <li><a href="../simulations/index.html">Simulations</a></li>
+          <li><a href="../people/index.html">People</a></li>
+          <li><a href="../publications/index.html">Publications</a></li>
+          <li><a href="../contact/index.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap">
+        <p class="eyebrow">Research</p>
+        <h1>How molecules produce the timing and variability of gene expression</h1>
+        <p class="lede">We work at the interface of nonequilibrium statistical mechanics and dynamical systems inside the cell, combining single-molecule experiments with models that make mechanisms visible.</p>
+      </div>
+    </header>
+
+    <div class="wrap-narrow prose">
+      <h2 id="question">The question</h2>
+      <p>How does the physical behavior of individual molecules produce the timing, variability, and structure of gene expression in a living cell?</p>
+      <p>The Ferguson Lab studies the physical basis of molecular mechanisms of gene expression. We work at the interface of nonequilibrium statistical mechanics and dynamical systems inside the cell, where molecular copy numbers are small enough that discreteness and noise matter.</p>
+      <!-- Scientific review flag: the corrected copy-number wording below replaces the old
+           "condition necessary for equilibrium thermodynamics" sentence. Have a scientific
+           reviewer confirm before publishing. -->
+      <div class="callout">
+        <p><strong>Why single molecules?</strong> Inside a cell, molecular copy numbers can range from one to thousands — far below Avogadro's number — so molecules are discrete and nonequilibrium effects can matter; equilibrium thermodynamics is often inadequate in that regime.</p>
+      </div>
+
+      <h2 id="approach">Our approach</h2>
+      <p>We combine experiment and modeling. The experimental side uses live-cell single-molecule fluorescence microscopy and spectroscopy. The computational side uses molecular and Brownian dynamics, parallel computation, visualization, and machine learning to interpret data and explore mechanisms.</p>
+
+      <h3>Live-cell single-molecule fluorescence</h3>
+      <p>We use fluorescent labels and fluorescence fluctuations to follow individual molecules and to measure gene activation, splicing, and transcriptional bursting.</p>
+
+      <h3>3D orbital tracking</h3>
+      <p>Orbital tracking follows a fluorescent object through three dimensions with an oscillating focus. It provides faster sampling and longer measurements than traditional microscopy while minimizing photobleaching, which makes it useful for tracking particles and gene spots over time. The lab's ORBITAL·TRACK tools model this feedback, including optics, photon statistics, blinking, bleaching, and flow. <a href="../simulations/orbital-track-3d/index.html">Try the 3D tracking simulation</a>.</p>
+
+      <h3>Fluorescence cross-correlation spectroscopy (FCCS)</h3>
+      <p>FCCS analyzes correlated fluctuations from multiple labeled species to probe diffusion, binding, and assembly. The lab's FCCS work includes classic correlation measurements and diffraction-limited gene-spot counting with a second, NIR channel for transcription factors. <a href="../simulations/orbital-track-fccs/index.html">Try the 3DOT-FCCS gene-spot simulation</a>.</p>
+
+      <h3 id="modeling">Modeling</h3>
+      <p>Simulations are used as didactic and exploratory tools. They make mechanisms visible, let users change parameters, and expose assumptions that are easy to miss in a plot.</p>
+
+      <h2 id="study">What we study</h2>
+      <h3 id="bursting">Transcriptional bursting and RNA processing</h3>
+      <p>Genes do not produce RNA at a steady rate. They switch between on and off states, sometimes in bursts, and the timing of those events shapes the output. The lab has studied transcriptional bursting and co-bursting, transcription-factor mobility, and the kinetic competition that governs RNA processing. <a href="../simulations/transcriptional-bursting-confocal/index.html">Simulating a bursting gene with MS2 and PP7 labels</a> shows how a transcript's position in the transcription cycle affects when a fluorescent signal appears.</p>
+
+      <h3>The living genome</h3>
+      <p>We are interested in how the genome's spatial and dynamic organization relates to its function: how factors find targets, how transcripts are processed, and how the same molecule can be counted in different ways depending on the label and the imaging method.</p>
+
+      <h3 id="single-particle">Single-particle dynamics</h3>
+      <p>How molecules diffuse, bind, and are removed determines the timescales we observe. Brownian dynamics and related models help connect microscopic motion to macroscopic fluctuations.</p>
+
+      <h2 id="simulations">Simulations and models</h2>
+      <p>The lab's simulations are <strong>didactic models</strong>, not measurements of a particular cell. They include simplified optics, stochastic statistics, and parameter choices chosen to make a mechanism legible. For example, the <a href="../simulations/transcriptional-bursting-confocal/index.html">confocal bursting model</a> includes a telegraph on/off switch, a pre-existing mRNA pool, transcription and splicing labels, shot noise, background, and raster timing. The <a href="../simulations/orbital-track-3d/index.html">ORBITAL·TRACK model</a> includes a Gaussian point-spread function, Poisson photon statistics, feedback control, blinking, bleaching, and dual-plane height estimation. The <a href="../simulations/orbital-track-fccs/index.html">3DOT-FCCS model</a> couples a diffraction-limited spot, NIR transcription-factor counting, MS2/MCP-GFP RNA labeling, and a cross-correlation measurement with a tunable crosstalk term.</p>
+
+      <div class="limits">
+        <p><strong>What the models do not do.</strong></p>
+        <ul>
+          <li>They are not calibrated to a specific cell type, condition, or instrument unless a page says otherwise.</li>
+          <li>They do not replace experimental measurement, and they should not be read as quantitative predictions.</li>
+          <li>Parameters are illustrative or drawn from simplifying assumptions; users can change them, but the result is a model output, not an observation.</li>
+        </ul>
+        <p>This distinction appears on every simulation page in the <a href="../simulations/index.html">simulation gallery</a>.</p>
+      </div>
+
+      <h2 id="support">Support</h2>
+      <p>Our research is funded by the Research Corporation for Science Advancement and the Gordon and Betty Moore Foundation through Grant GBMF5263.10, and by the National Institute of General Medical Sciences through Grants 1R15GM123446-01 and 2R15GM123446-02A1.</p>
+
+      <h2 id="contact">Contact</h2>
+      <p>Matthew Ferguson, Ph.D.<br>
+      Associate Professor, Department of Physics<br>
+      Boise State University · 1910 University Drive, Boise, ID 83725-1570<br>
+      <a href="mailto:mattferguson@boisestate.edu">mattferguson@boisestate.edu</a> · <a href="https://www.boisestate.edu/physics/faculty-and-staff/faculty/ferguson/">Faculty profile</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p><strong>Ferguson Lab</strong><br>
+          Boise State University · Department of Physics<br>
+          1910 University Drive, Boise, ID 83725-1570</p>
+          <p><a href="mailto:mattferguson@boisestate.edu">mattferguson@boisestate.edu</a></p>
+        </div>
+        <div>
+          <ul class="footer-links">
+            <li><a href="index.html">Research</a></li>
+            <li><a href="../simulations/index.html">Simulations</a></li>
+            <li><a href="../people/index.html">People</a></li>
+            <li><a href="../publications/index.html">Publications</a></li>
+            <li><a href="../contact/index.html">Contact</a></li>
+            <li><a href="https://www.boisestate.edu/physics/">Boise State Physics</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-meta">© Ferguson Lab · Last updated December 15, 2026 · Simulation demos are didactic models, not calibrated predictions.</p>
+    </div>
+  </footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,39 +1,216 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>
-Ferguson Lab Webpage
-</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (error) {}
+    })();
+  </script>
+  <title>Ferguson Lab — Physical Biology of Gene Expression</title>
+  <meta name="description" content="The Ferguson Lab at Boise State studies the physical basis of gene expression using single-molecule fluorescence microscopy, 3D orbital tracking, and fluorescence cross-correlation spectroscopy.">
+  <meta property="og:title" content="Ferguson Lab — Physical Biology of Gene Expression">
+  <meta property="og:description" content="Single-molecule microscopy, 3D orbital tracking, and interactive simulations of the living genome.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
 <body>
-<h1>Welcome to the Ferguson Lab!</h1>
+  <a class="skip-link" href="#main">Skip to main content</a>
 
-<h2>The main interest of our lab is to understand the physical basis underlying molecular mechanisms of gene expression.</h2>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="Ferguson Lab home">
+        <img class="brand-mark" src="assets/favicon.svg" alt="" width="34" height="34">
+        <span>Ferguson Lab</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="index.html" aria-current="page">Home</a></li>
+          <li><a href="research/index.html">Research</a></li>
+          <li><a href="simulations/index.html">Simulations</a></li>
+          <li><a href="people/index.html">People</a></li>
+          <li><a href="publications/index.html">Publications</a></li>
+          <li><a href="contact/index.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
 
-<p>Our lab focuses on single particle tracking to understand the genome. Just as early astronomers studied stars and planets in the night sky to make models of the universe, we study at a smaller scale the motion and synthesis of single molecules. By combining fluorescent labelling with 3D orbital tracking and fluorescence cross correlation spectroscopy, we are able to study through fluorescence fluctuations, gene activation, splicing and transcriptional bursting. Orbital tracking provides faster sampling and longer measurements than traditional microscopy, while minimizing photobleaching. Using these methods, we are able to begin to understand and model the living genome.</p>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <p class="eyebrow">Ferguson Lab · Boise State University</p>
+        <h1 id="hero-title">The physical basis of gene expression, one molecule at a time.</h1>
+        <p class="lede">The Ferguson Lab combines single-molecule fluorescence microscopy, 3D orbital tracking, and fluorescence cross-correlation spectroscopy to study how genomes are read, spliced, and expressed.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="simulations/index.html">Explore simulations</a>
+          <a class="button button-ghost" href="research/index.html">Read our research</a>
+        </div>
+      </div>
+    </section>
 
-<p>Our research stands at the interface between nonequilibrium statistical mechanics and dynamical systems inside the living cell where molecular copy numbers range from 1 to 10,000, far below Avagadro's number, a condition necessary for equilibrium thermodynamics to hold sway. Join us in our explorations at the interface of physics and biology where we are trying to figure out the grammar and syntax of the book of life!</p>
+    <section class="section" aria-labelledby="feature-title">
+      <div class="wrap">
+        <div class="feature-grid">
+          <div class="feature-copy">
+            <p class="eyebrow">The living genome</p>
+            <h2 id="feature-title">A cell at a transcription site</h2>
+            <p>Transcription is a molecular conversation that happens one gene at a time. This image, from the lab's transcription work, is a reminder of the spatial detail behind that conversation.</p>
+            <div class="hero-actions">
+              <a class="button button-small" href="research/index.html#bursting">How transcription is studied <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <figure class="feature-figure">
+            <img src="assets/img/cover01.jpg" alt="Cover image for the Ferguson Lab" width="1600" height="899">
+            <figcaption>Cover image for the Ferguson Lab.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
 
-<p>Our research is funded by:</p>
-  
-<p>Research Corporation for Science Advancement and the Gordon and Betty Moore Foundation through Grant GBMF5263.10 and by National Institute of General Medical Sciences through Grant 1R15GM123446-01 and 2R15GM123446-02A1.</p>
+    <section class="section band-simulations" aria-labelledby="sim-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Try a simulation</p>
+            <h2 id="sim-title">Interactive demos from the lab</h2>
+            <p>Interactive demos are <strong>didactic models</strong>. They are designed to explore a mechanism, not to measure a living cell. Each page explains the controls, assumptions, and limits.</p>
+          </div>
+          <a class="button button-small" href="simulations/index.html">Browse all simulations</a>
+        </div>
 
-<a href='transcription_bursting_confocal_sim.html'>Transcriptional Bursting Confocal Simulation (Qwen 4)</a><br>
+        <div class="card-grid">
+          <article class="card sim-card">
+            <ul class="badges" aria-label="Topic and level">
+              <li class="badge">Gene expression</li>
+              <li class="badge badge-level">Introductory</li>
+            </ul>
+            <div class="card-thumb"><img src="assets/img/transcriptional-bursting-confocal.jpg" alt="Screenshot of the transcriptional bursting confocal simulation showing the cell, confocal movie, and controls" width="1120" height="630" loading="lazy"></div>
+            <h3><a class="card-title-link" href="simulations/transcriptional-bursting-confocal/index.html">Transcriptional Bursting — Simulated Confocal</a></h3>
+            <p>Watch a gene switch on and off, and see how MS2 and PP7 labels would look in a simulated confocal movie.</p>
+            <p class="card-actions"><a class="button button-small" href="simulations/transcriptional-bursting-confocal/index.html">Open simulation <span aria-hidden="true">→</span></a></p>
+          </article>
 
-<a href='Qwen_html_20261118_3DOT_FCCS_simulation.html'>3D Orbital Tracking FCCS Simulation (Qwen 4)</a><br>
+          <article class="card sim-card">
+            <ul class="badges" aria-label="Topic and level">
+              <li class="badge">Single-particle tracking</li>
+              <li class="badge badge-level">Intermediate</li>
+            </ul>
+            <div class="card-thumb"><img src="assets/img/orbital-track-3d.jpg" alt="Screenshot of the ORBITAL·TRACK 3D particle tracking simulator" width="1120" height="630" loading="lazy"></div>
+            <h3><a class="card-title-link" href="simulations/orbital-track-3d/index.html">ORBITAL·TRACK: 3D Particle Tracking</a></h3>
+            <p>Follow bright particles through three-dimensional space with feedback optics, blinking, bleaching, and flow.</p>
+            <p class="card-actions"><a class="button button-small" href="simulations/orbital-track-3d/index.html">Open simulation <span aria-hidden="true">→</span></a></p>
+          </article>
 
-<a href='Qwen_html_20261117_3DOT_simulation.html'>3D Orbital Tracking Simulation (Qwen 4)</a><br>
+          <article class="card sim-card">
+            <ul class="badges" aria-label="Topic and level">
+              <li class="badge">Gene expression</li>
+              <li class="badge badge-level">Intermediate</li>
+            </ul>
+            <div class="card-thumb"><img src="assets/img/orbital-track-fccs.jpg" alt="Screenshot of the 3DOT-FCCS gene spot simulator with NIR and green channels" width="1120" height="630" loading="lazy"></div>
+            <h3><a class="card-title-link" href="simulations/orbital-track-fccs/index.html">ORBITAL·TRACK: 3DOT-FCCS Gene Spot</a></h3>
+            <p>Count transcription factors and nascent RNA at one gene spot, and see the delay between binding and RNA signal.</p>
+            <p class="card-actions"><a class="button button-small" href="simulations/orbital-track-fccs/index.html">Open simulation <span aria-hidden="true">→</span></a></p>
+          </article>
 
-<a href='FCS.html'>Fluorescence Correlation Spectroscopy Simulation</a><br>
-  
-<a href='monte_carlo.html'>Monte Carlo Simulation</a><br>
+          <article class="card sim-card">
+            <ul class="badges" aria-label="Topic and level">
+              <li class="badge">Dynamical systems</li>
+              <li class="badge badge-level">Introductory</li>
+            </ul>
+            <div class="card-thumb"><img src="assets/img/wedge-gravitational-billiard.jpg" alt="Screenshot of the wedge gravitational billiard showing a trajectory and Poincaré section" width="1120" height="630" loading="lazy"></div>
+            <h3><a class="card-title-link" href="simulations/wedge-gravitational-billiard/index.html">Wedge Gravitational Billiard</a></h3>
+            <p>Send a particle into a wedge and watch its Poincaré section reveal regular or chaotic motion.</p>
+            <p class="card-actions"><a class="button button-small" href="simulations/wedge-gravitational-billiard/index.html">Open simulation <span aria-hidden="true">→</span></a></p>
+          </article>
 
-<br>
+          <article class="card sim-card">
+            <ul class="badges" aria-label="Topic and level">
+              <li class="badge">Dynamical systems</li>
+              <li class="badge badge-level">Advanced</li>
+            </ul>
+            <div class="card-thumb"><img src="assets/img/chaos-wedge-billiard.jpg" alt="Screenshot of the Chaos in the Wedge Billiard tutorial" width="1120" height="630" loading="lazy"></div>
+            <h3><a class="card-title-link" href="simulations/chaos-wedge-billiard/index.html">Chaos in the Wedge Billiard</a></h3>
+            <p>Explore how a small change in wedge angle can turn regular orbits into chaos.</p>
+            <p class="card-actions"><a class="button button-small" href="simulations/chaos-wedge-billiard/index.html">Open simulation <span aria-hidden="true">→</span></a></p>
+          </article>
+        </div>
+      </div>
+    </section>
 
-<a href='wedge_v4.html'>Wedge Billiard Simulation</a><br>
+    <section class="section" aria-labelledby="study-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">What we study</p>
+          <h2 id="study-title">How molecular behavior shapes gene expression</h2>
+        </div>
+        <div class="topic-grid">
+          <div class="topic">
+            <h3><a href="research/index.html#bursting">Transcriptional bursting and RNA processing</a></h3>
+            <p>How genes turn on and off, and how splicing and transcript length shape the signal we can observe.</p>
+          </div>
+          <div class="topic">
+            <h3><a href="research/index.html#single-particle">Single-particle tracking and diffusion</a></h3>
+            <p>How molecules move, bind, and are counted in living cells, and what those motions reveal about molecular interactions.</p>
+          </div>
+          <div class="topic">
+            <h3><a href="research/index.html#modeling">Modeling the living genome</a></h3>
+            <p>Molecular and Brownian dynamics, parallel computation, visualization, and machine learning used to interpret experiments and explore mechanisms.</p>
+          </div>
+        </div>
+        <p style="margin-top:1.4rem;"><a class="button button-small" href="research/index.html">Read our research <span aria-hidden="true">→</span></a></p>
+      </div>
+    </section>
 
-<a href='Wedge Gravitational Billiard.html'>Wedge Billiard Simulation (Claude Sonnet 5.5)</a><br>
-  
-<a href='Chaos in the Wedge Billiard.html'>Chaos in the Wedge Billiard Simulation (Claude Sonnet 5.5)</a><br>
-  
+    <section class="section-tight" aria-label="People, publications, and contact">
+      <div class="wrap">
+        <div class="link-strip">
+          <a class="link-card" href="people/index.html">
+            <strong>People</strong>
+            <span>Who works in the lab and how to find us on campus.</span>
+          </a>
+          <a class="link-card" href="publications/index.html">
+            <strong>Publications</strong>
+            <span>Selected papers and the link to the full Boise State profile.</span>
+          </a>
+          <a class="link-card" href="contact/index.html">
+            <strong>Contact</strong>
+            <span>Email, department address, and the faculty profile.</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p><strong>Ferguson Lab</strong><br>
+          Boise State University · Department of Physics<br>
+          1910 University Drive, Boise, ID 83725-1570</p>
+          <p><a href="mailto:mattferguson@boisestate.edu">mattferguson@boisestate.edu</a></p>
+        </div>
+        <div>
+          <ul class="footer-links">
+            <li><a href="research/index.html">Research</a></li>
+            <li><a href="simulations/index.html">Simulations</a></li>
+            <li><a href="people/index.html">People</a></li>
+            <li><a href="publications/index.html">Publications</a></li>
+            <li><a href="contact/index.html">Contact</a></li>
+            <li><a href="https://www.boisestate.edu/physics/">Boise State Physics</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-meta">© Ferguson Lab · Last updated December 15, 2026 · Simulation demos are didactic models, not calibrated predictions.</p>
+    </div>
+  </footer>
+<script src="assets/js/site.js"></script>
 </body>
 </html>

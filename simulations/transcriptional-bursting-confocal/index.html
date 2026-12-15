@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transcriptional Bursting — Simulated Confocal — Ferguson Lab Simulations</title>
+  <meta name="description" content="Interactive didactic simulation of transcriptional bursting with MS2-GFP and PP7-mCherry labels imaged by a simulated confocal microscope.">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../index.html" aria-label="Ferguson Lab home">
+        <img class="brand-mark" src="../../assets/favicon.svg" alt="" width="34" height="34">
+        <span>Ferguson Lab</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../research/index.html">Research</a></li>
+          <li><a href="../index.html">Simulations</a></li>
+          <li><a href="../../people/index.html">People</a></li>
+          <li><a href="../../publications/index.html">Publications</a></li>
+          <li><a href="../../contact/index.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="../../index.html">Home</a></li>
+            <li><a href="../index.html">Simulations</a></li>
+            <li aria-current="page">Transcriptional Bursting</li>
+          </ol>
+        </nav>
+        <ul class="badges" aria-label="Topic and level">
+          <li class="badge">Gene expression</li>
+          <li class="badge badge-level">Introductory</li>
+        </ul>
+        <h1>Transcriptional Bursting — Simulated Confocal (MS2/PP7)</h1>
+        <p class="lede">Watch a single gene switch on and off while a simulated confocal microscope records the RNA.</p>
+      </div>
+    </header>
+
+    <div class="wrap" style="padding-top:1.4rem;">
+      <div class="sim-embed">
+        <div class="sim-embed-head">
+          <strong>Live simulation — runs in your browser</strong>
+          <a href="../../transcription_bursting_confocal_sim.html" target="_blank" rel="noopener">Open full screen in a new tab <span aria-hidden="true">↗</span></a>
+        </div>
+        <iframe class="sim-frame sim-frame-tall" src="../../transcription_bursting_confocal_sim.html" title="Transcriptional bursting confocal simulation canvas and controls" loading="eager"></iframe>
+      </div>
+      <p class="filter-status" style="margin:0 0 1.6rem;">If the panel above does not respond, <a href="../../transcription_bursting_confocal_sim.html">open the simulation directly</a>. The demo is a single self-contained HTML file.</p>
+
+      <div class="detail-grid">
+        <div>
+          <h2 id="shows">What this shows</h2>
+          <p>A stochastic model of transcriptional bursting coupled to a simulated confocal microscope. A two-state promoter switches between OFF and ON; the active allele produces a 5 kb pre-mRNA that elongates, splices, and exports. MS2-GFP labels the 3′ UTR and PP7-mCherry labels the intron, so you can watch nascent RNA appear at the transcription site and move into the cytoplasm.</p>
+          <p>The microscope model includes a Gaussian point-spread function, Poisson photon counting, raster-time encoding, and a time-lapse capture mode that can export frames as PNG or a ZIP archive.</p>
+
+          <h2 id="controls">Controls</h2>
+          <ul>
+            <li><strong>Pause live / Resume live</strong> freezes or restarts the animation; <strong>Reset</strong> restarts the cell.</li>
+            <li>Adjust the <strong>expression</strong> (promoter activity) and <strong>live speed</strong> controls while the movie runs.</li>
+            <li>Toggle the <strong>GFP</strong> (3′ UTR, MS2) and <strong>mCherry</strong> (intron, PP7) channels to see each label separately.</li>
+            <li>Change <strong>display gain</strong> and <strong>denoise</strong> to make faint spots easier to see.</li>
+            <li>Set the frame count, dwell time, and seed, then use <strong>Capture time-lapse</strong> to record a stack; <strong>Stop capture</strong> ends it.</li>
+          </ul>
+          <p>The demo also has an in-page “Model &amp; microscope parameters” panel that documents every parameter.</p>
+
+          <h2 id="model">Model and assumptions</h2>
+          <ul>
+            <li><strong>Promoter:</strong> two-state telegraph switch with mean OFF and ON times of about 5 minutes each; the active allele initiates pre-mRNA at roughly one transcript every 4 seconds.</li>
+            <li><strong>Transcript:</strong> fixed 5 kb length, elongated at about 2.1 kb/min; PP7 hairpins in the intron and MS2 hairpins in the 3′ UTR label the nascent RNA.</li>
+            <li><strong>Processing:</strong> splicing at 10–20 s, nuclear export (about 60% of transcripts, with a 15 min exponential wait), cytoplasmic diffusion, translation 7–20 min after export, and GFP decay. A pre-existing nuclear and cytoplasmic mRNA pool starts the cell “full.”</li>
+            <li><strong>Microscope:</strong> 512 × 512 px at 50 nm/px, Gaussian PSF (σ ≈ 93 nm), Poisson photon counting, 100 µs/pixel dwell, raster-time encoding, and a per-frame laser fluctuation.</li>
+          </ul>
+
+          <h2 id="limitations">Limitations and what is not modeled</h2>
+          <div class="limits">
+            <ul>
+            <li><strong>Didactic, not fitted:</strong> the telegraph promoter, transcript length, and rates are illustrative; they are not fit to a particular gene locus or cell type.</li>
+            <li><strong>Simplified processing:</strong> splicing is treated as 100% efficient at a fixed time window; export, translation, and decay use simple exponential waits; there is no crowding or active transport.</li>
+            <li><strong>Ideal labels:</strong> fluorophore maturation, blinking, and bleaching are not modeled in detail, so the labels are cleaner than real MS2/PP7 experiments.</li>
+            <li><strong>Simplified optics:</strong> the confocal PSF is Gaussian rather than a full wave-optics calculation. Raster motion is physically motivated but does smear fast motion.</li>
+            <li><strong>Not a prediction:</strong> changing parameters gives a model output, not a measurement or a quantitative prediction.</li>
+            <li><strong>Layout note:</strong> the demo has a 520 px minimum content width, so on phones it is cramped and best viewed on a larger screen.</li>
+          </ul>
+          </div>
+
+          <h2 id="related">Related simulations</h2>
+          <div class="related-grid">
+            <a class="card" href="../orbital-track-fccs/index.html" style="text-decoration:none;color:inherit;"><p class="eyebrow" style="margin:0;">Simulation</p><h3 style="margin:0;">ORBITAL·TRACK: 3DOT-FCCS Gene Spot</h3><p style="margin:0;color:var(--accent);font-weight:600;">Open <span aria-hidden="true">→</span></p></a>
+            <a class="card" href="../orbital-track-3d/index.html" style="text-decoration:none;color:inherit;"><p class="eyebrow" style="margin:0;">Simulation</p><h3 style="margin:0;">ORBITAL·TRACK: 3D Particle Tracking</h3><p style="margin:0;color:var(--accent);font-weight:600;">Open <span aria-hidden="true">→</span></p></a>
+          </div>
+
+          <p class="back-link"><a class="button button-small" href="../index.html"><span aria-hidden="true">←</span> Back to all simulations</a></p>
+        </div>
+
+        <aside aria-label="Simulation details">
+          <div class="side-panel">
+            <h2>At a glance</h2>
+            <ul class="meta-list">
+              <li><strong>Topic</strong> Gene expression</li>
+              <li><strong>Level</strong> Introductory</li>
+              <li><strong>Best on</strong> Desktop or tablet; cramped on phones</li>
+              <li><strong>Runs</strong> Entirely in your browser</li>
+              <li><strong>External deps</strong> None</li>
+            </ul>
+          </div>
+
+          <div class="side-panel">
+            <h2>Attribution and source</h2>
+            <p><strong>Credit:</strong> Generated with Qwen 4; model and parameters documented in the page's “Model &amp; microscope parameters” panel.</p>
+            <p><strong>Source file:</strong> <a href="../../transcription_bursting_confocal_sim.html">transcription_bursting_confocal_sim.html</a> (in the lab website repository).</p>
+            <p><strong>Model notes:</strong> Inside the simulation's “Model &amp; microscope parameters” panel.</p>
+            <p><strong>License:</strong> © Ferguson Lab. License wording for the simulation code is pending lab confirmation; the source file is public in the lab repository.</p>
+          </div>
+
+          <div class="side-panel">
+            <h2>Report a problem</h2>
+            <p>Found a bug or have a question about the model? Email <a href="mailto:mattferguson@boisestate.edu?subject=Simulation%20feedback%3A%20Transcriptional%20Bursting%20%E2%80%94%20Simulated%20Confocal">mattferguson@boisestate.edu</a> and mention the simulation name.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p><strong>Ferguson Lab</strong><br>
+          Boise State University · Department of Physics<br>
+          1910 University Drive, Boise, ID 83725-1570</p>
+          <p><a href="mailto:mattferguson@boisestate.edu">mattferguson@boisestate.edu</a></p>
+        </div>
+        <div>
+          <ul class="footer-links">
+            <li><a href="../../research/index.html">Research</a></li>
+            <li><a href="../index.html">Simulations</a></li>
+            <li><a href="../../people/index.html">People</a></li>
+            <li><a href="../../publications/index.html">Publications</a></li>
+            <li><a href="../../contact/index.html">Contact</a></li>
+            <li><a href="https://www.boisestate.edu/physics/">Boise State Physics</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-meta">© Ferguson Lab · Last updated December 15, 2026 · Simulation demos are didactic models, not calibrated predictions.</p>
+    </div>
+  </footer>
+</body>
+</html>

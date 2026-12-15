@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ORBITAL·TRACK: 3DOT-FCCS Gene Spot — Ferguson Lab Simulations</title>
+  <meta name="description" content="Interactive didactic simulation of a diffraction-limited gene spot: NIR transcription-factor counting, MS2/MCP-GFP nascent RNA, and directional FCCS.">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="../../index.html" aria-label="Ferguson Lab home">
+        <img class="brand-mark" src="../../assets/favicon.svg" alt="" width="34" height="34">
+        <span>Ferguson Lab</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../research/index.html">Research</a></li>
+          <li><a href="../index.html">Simulations</a></li>
+          <li><a href="../../people/index.html">People</a></li>
+          <li><a href="../../publications/index.html">Publications</a></li>
+          <li><a href="../../contact/index.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="page-head">
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="../../index.html">Home</a></li>
+            <li><a href="../index.html">Simulations</a></li>
+            <li aria-current="page">3DOT-FCCS Gene Spot</li>
+          </ol>
+        </nav>
+        <ul class="badges" aria-label="Topic and level">
+          <li class="badge">Gene expression</li>
+          <li class="badge badge-level">Intermediate</li>
+          <li class="badge badge-desktop">Best on desktop</li>
+        </ul>
+        <h1>ORBITAL·TRACK: Diffraction-Limited Gene Spot · TF Counting (NIR) · MS2/MCP-GFP (Green) · FCCS</h1>
+        <p class="lede">One diffraction-limited gene spot, two colors: count bound transcription factors in NIR and nascent RNA in green.</p>
+      </div>
+    </header>
+
+    <div class="wrap" style="padding-top:1.4rem;">
+      <div class="sim-embed">
+        <div class="sim-embed-head">
+          <strong>Live simulation — runs in your browser</strong>
+          <a href="../../Qwen_html_20261118_3DOT_FCCS_simulation.html" target="_blank" rel="noopener">Open full screen in a new tab <span aria-hidden="true">↗</span></a>
+        </div>
+        <iframe class="sim-frame sim-frame-tall" src="../../Qwen_html_20261118_3DOT_FCCS_simulation.html" title="3DOT-FCCS gene spot simulator with NIR and green channels, FCCS curves, and controls" loading="eager"></iframe>
+      </div>
+      <p class="filter-status" style="margin:0 0 1.6rem;">If the panel above does not respond, <a href="../../Qwen_html_20261118_3DOT_FCCS_simulation.html">open the simulation directly</a>. The demo is a single self-contained HTML file.</p>
+
+      <div class="detail-grid">
+        <div>
+          <h2 id="shows">What this shows</h2>
+          <p>A single unresolved gene spot is read out in two channels. The NIR channel counts bound transcription factors (one per promoter site); the green channel counts MS2/MCP-GFP-labeled nascent RNA as RNA polymerase elongates at 25 nt/s over a 1,675 nt gene (about 67 s dwell).</p>
+          <p>Explore TF binding, Hill-function initiation, MCP-GFP loop occupancy, photobleaching, and crosstalk, and watch the directional FCCS cross-correlation between NIR(t) and green(t+τ) reveal the transcription delay. Crosstalk creates a sharp peak near zero lag — a useful warning about bleed-through artifacts.</p>
+
+          <h2 id="controls">Controls</h2>
+          <ul>
+            <li>Start from a preset: <strong>Counting TF &amp; RNA</strong>, <strong>Strong enhancer</strong>, <strong>Transient binding</strong>, or <strong>MCP-GFP limited</strong>.</li>
+            <li>Press <strong>BIND TF</strong> or <strong>CLEAR TF</strong> to change occupancy, then adjust <strong>TF diffusion</strong>, <strong>k_on</strong>, <strong>k_off</strong>, <strong>initiation</strong>, <strong>cooperativity</strong>, and <strong>crosstalk</strong> to see the FCCS peak change.</li>
+            <li>Use <strong>KICK</strong>, <strong>FRESH DYE</strong>, <strong>RANDOM</strong>, and <strong>RESET</strong> to perturb the spot or start a new run; the TF-number slider and diffusion toggle control the specimen.</li>
+            <li>Drag the 3D/orbit view to rotate and scroll to zoom where offered.</li>
+            <li><strong>Keyboard</strong> (when focus is not in a form control): <kbd>Space</kbd> pause/resume, <kbd>R</kbd> reset, <kbd>K</kbd> kick, <kbd>B</kbd> bind TF, <kbd>U</kbd> clear TF, <kbd>M</kbd> sound.</li>
+          </ul>
+
+          <h2 id="model">Model and assumptions</h2>
+          <ul>
+            <li><strong>Gene spot:</strong> unresolved, one PSF-sized spot of fixed width (FWHM ≈ 290 nm); only summed intensity is modeled, with no spatial structure inside the spot.</li>
+            <li><strong>TF channel:</strong> one TF per promoter site, linear NIR brightness in the bound count, and a tunable crosstalk term ε that lets NIR leak into the green channel.</li>
+            <li><strong>Transcription:</strong> initiation follows a Hill function of bound TF occupancy, (n_bound / sites)<sup>nH</sup>; a fixed 1,675 nt gene with fixed 24 MS2 loops elongates at 25 nt/s; MCP-GFP binds the emerging loops stochastically (k_on = 0.004 · [MCP]).</li>
+            <li><strong>Detection:</strong> Poisson photon statistics, phasor-based orbital feedback, photobleaching, and directional multi-tau FCCS between NIR(t) and green(t+τ).</li>
+          </ul>
+
+          <h2 id="limitations">Limitations and what is not modeled</h2>
+          <div class="limits">
+            <ul>
+            <li><strong>Didactic, not a quantitative fit:</strong> the spot width, gene length, loop count, and binding rates are illustrative, not fit to a specific locus.</li>
+            <li><strong>Unresolved spot:</strong> because the spot is one fixed-width PSF, the simulator cannot resolve internal positions or multiple molecules inside the spot; brightness is assumed linear in bound counts.</li>
+            <li><strong>Tunable crosstalk:</strong> ε is a deliberately tunable parameter for illustrating bleed-through, not a prediction of a particular instrument's leakage.</li>
+            <li><strong>Dense interface:</strong> the page has a very large control surface (dozens of sliders and inputs) and tiny type on phones; presets are the easiest entry point, and a desktop screen is recommended.</li>
+            <li><strong>Not a prediction:</strong> model output is not an observation, and nothing here is calibrated to a cell type or microscope.</li>
+          </ul>
+          </div>
+
+          <h2 id="related">Related simulations</h2>
+          <div class="related-grid">
+            <a class="card" href="../orbital-track-3d/index.html" style="text-decoration:none;color:inherit;"><p class="eyebrow" style="margin:0;">Simulation</p><h3 style="margin:0;">ORBITAL·TRACK: 3D Particle Tracking</h3><p style="margin:0;color:var(--accent);font-weight:600;">Open <span aria-hidden="true">→</span></p></a>
+            <a class="card" href="../transcriptional-bursting-confocal/index.html" style="text-decoration:none;color:inherit;"><p class="eyebrow" style="margin:0;">Simulation</p><h3 style="margin:0;">Transcriptional Bursting — Simulated Confocal</h3><p style="margin:0;color:var(--accent);font-weight:600;">Open <span aria-hidden="true">→</span></p></a>
+          </div>
+
+          <p class="back-link"><a class="button button-small" href="../index.html"><span aria-hidden="true">←</span> Back to all simulations</a></p>
+        </div>
+
+        <aside aria-label="Simulation details">
+          <div class="side-panel">
+            <h2>At a glance</h2>
+            <ul class="meta-list">
+              <li><strong>Topic</strong> Gene expression · Single-particle tracking</li>
+              <li><strong>Level</strong> Intermediate</li>
+              <li><strong>Best on</strong> Desktop (dense instrument panel)</li>
+              <li><strong>Runs</strong> Entirely in your browser</li>
+              <li><strong>External deps</strong> Google Fonts (optional styling; demo works without)</li>
+            </ul>
+          </div>
+
+          <div class="side-panel">
+            <h2>Attribution and source</h2>
+            <p><strong>Credit:</strong> Generated with Qwen 4; “What the spot is telling you” panel is built into the simulation.</p>
+            <p><strong>Source file:</strong> <a href="../../Qwen_html_20261118_3DOT_FCCS_simulation.html">Qwen_html_20261118_3DOT_FCCS_simulation.html</a> (in the lab website repository).</p>
+            <p><strong>Model notes:</strong> Inside the simulation's “What the spot is telling you” panel.</p>
+            <p><strong>License:</strong> © Ferguson Lab. License wording for the simulation code is pending lab confirmation; the source file is public in the lab repository.</p>
+          </div>
+
+          <div class="side-panel">
+            <h2>Report a problem</h2>
+            <p>Found a bug or have a question about the model? Email <a href="mailto:mattferguson@boisestate.edu?subject=Simulation%20feedback%3A%20ORBITAL%C2%B7TRACK%3A%203DOT-FCCS%20Gene%20Spot">mattferguson@boisestate.edu</a> and mention the simulation name.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p><strong>Ferguson Lab</strong><br>
+          Boise State University · Department of Physics<br>
+          1910 University Drive, Boise, ID 83725-1570</p>
+          <p><a href="mailto:mattferguson@boisestate.edu">mattferguson@boisestate.edu</a></p>
+        </div>
+        <div>
+          <ul class="footer-links">
+            <li><a href="../../research/index.html">Research</a></li>
+            <li><a href="../index.html">Simulations</a></li>
+            <li><a href="../../people/index.html">People</a></li>
+            <li><a href="../../publications/index.html">Publications</a></li>
+            <li><a href="../../contact/index.html">Contact</a></li>
+            <li><a href="https://www.boisestate.edu/physics/">Boise State Physics</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-meta">© Ferguson Lab · Last updated December 15, 2026 · Simulation demos are didactic models, not calibrated predictions.</p>
+    </div>
+  </footer>
+</body>
+</html>

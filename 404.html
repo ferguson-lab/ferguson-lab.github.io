@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('theme') === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (error) {}
+    })();
+  </script>
+  <title>Page not found — Ferguson Lab</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Ferguson Lab home">
+        <img class="brand-mark" src="/assets/favicon.svg" alt="" width="34" height="34">
+        <span>Ferguson Lab</span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/research/">Research</a></li>
+          <li><a href="/simulations/">Simulations</a></li>
+          <li><a href="/people/">People</a></li>
+          <li><a href="/publications/">Publications</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap center-page">
+      <div>
+        <p class="eyebrow">404</p>
+        <h1>We could not find that page.</h1>
+        <p>The link may be old, or the page may have moved during the lab site refresh. The simulations are the most-visited part of the site:</p>
+        <div class="hero-actions" style="justify-content:center;">
+          <a class="button" href="/simulations/">Browse the simulation gallery</a>
+          <a class="button button-small" href="/">Go to the homepage</a>
+        </div>
+        <p style="margin-top:1.2rem;font-size:0.95rem;">Looking for an older demo such as Fluorescence Correlation Spectroscopy or Brownian Dynamics? Those are being refreshed and are not published right now. Email <a href="mailto:mattferguson@boisestate.edu">mattferguson@boisestate.edu</a> if you need one.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <p><strong>Ferguson Lab</strong><br>
+          Boise State University · Department of Physics<br>
+          1910 University Drive, Boise, ID 83725-1570</p>
+          <p><a href="mailto:mattferguson@boisestate.edu">mattferguson@boisestate.edu</a></p>
+        </div>
+        <div>
+          <ul class="footer-links">
+            <li><a href="/research/">Research</a></li>
+            <li><a href="/simulations/">Simulations</a></li>
+            <li><a href="/people/">People</a></li>
+            <li><a href="/publications/">Publications</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="https://www.boisestate.edu/physics/">Boise State Physics</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-meta">© Ferguson Lab · Last updated December 15, 2026</p>
+    </div>
+  </footer>
+<script src="/assets/js/site.js"></script>
+</body>
+</html>
